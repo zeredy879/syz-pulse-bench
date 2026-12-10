@@ -94,26 +94,15 @@ def command_capture(arguments):
             if existing.get(path) == len(raw):
                 continue
             changed[path] = raw
-        try:
-            # Upload data first and the index/README last: an index must never
-            # point at blobs that are not visible remotely yet.
-            data_files = {path: raw for path, raw in changed.items()
-                          if path not in ("index.json", "README.md")}
-            index_files = {path: raw for path, raw in changed.items()
-                           if path in ("index.json", "README.md")}
-            revision = None
-            if data_files:
-                revision = hfstore.upload_files(
-                    config.storage.artifacts_repo, data_files, token=token,
+        upload_revision = None
+        if changed:
+            try:
+                upload_revision = hfstore.upload_tree(
+                    config.storage.artifacts_repo, changed, token=token,
                     commit_message=f"capture {len(result.records)} runtime task(s)")
-            if index_files:
-                revision = hfstore.upload_files(
-                    config.storage.artifacts_repo, index_files, token=token,
-                    commit_message=f"capture index {len(result.records)} task(s)") or revision
-        except Exception as exc:  # noqa: BLE001
-            print(f"spb: artifact upload failed: {exc}", file=sys.stderr)
-            return 4
-        upload_revision = revision
+            except Exception as exc:  # noqa: BLE001
+                print(f"spb: artifact upload failed: {exc}", file=sys.stderr)
+                return 4
     for record in result.records:
         append_task(record, arguments.catalog)
     append_screens(result.screens, arguments.screens)

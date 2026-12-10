@@ -80,6 +80,29 @@ def upload_files(repo_id, files, *, token=None, commit_message, private=False):
     return revision
 
 
+def upload_tree(repo_id, files, *, token=None, commit_message, private=False):
+    """Upload a file mapping as one atomic folder commit."""
+    require(isinstance(files, dict) and files, "no files to upload")
+    import tempfile
+    ensure_repo(repo_id, token=token, private=private)
+    api = _api(token)
+    with tempfile.TemporaryDirectory(prefix="spb-upload-") as tmp:
+        root = Path(tmp)
+        for path in files:
+            require(not path.startswith("/") and ".." not in path.split("/"),
+                    f"unsafe upload path: {path!r}")
+            target = root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(files[path])
+        try:
+            commit = api.upload_folder(
+                folder_path=str(root), repo_id=repo_id, repo_type="dataset",
+                revision="main", commit_message=commit_message)
+        except Exception as exc:  # noqa: BLE001
+            raise HfError(f"folder upload to {repo_id} failed: {exc}") from exc
+    return getattr(commit, "oid", None) or getattr(commit, "commit_id", None)
+
+
 def download_file(repo_id, path, destination, *, token=None, revision="main"):
     """Download one file and return its SHA-256 after verifying size > 0."""
     if not hf_available():

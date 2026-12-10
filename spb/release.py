@@ -135,23 +135,10 @@ def release(config, *, catalog_path="catalog/tasks.jsonl",
     files["catalog.jsonl"] = catalog_bytes
     files["README.md"] = readme
     if not dry_run and upload and files:
-        # Packages first, then the manifest/catalog/README: a consumer must
-        # never see a release.json that points at a package not uploaded yet.
-        package_files = {path: raw for path, raw in files.items()
-                         if path.startswith("tasks/")}
-        meta_files = {path: raw for path, raw in files.items()
-                      if not path.startswith("tasks/")}
-        revision = None
-        if package_files:
-            revision = hfstore.upload_files(
-                bench_repo, package_files, token=token,
-                commit_message=f"release {release_id}: {len(built)} package(s)",
-                private=False)
-        if meta_files:
-            revision = hfstore.upload_files(
-                bench_repo, meta_files, token=token,
-                commit_message=f"release {release_id}: manifest",
-                private=False) or revision
+        revision = hfstore.upload_tree(
+            bench_repo, files, token=token,
+            commit_message=f"release {release_id}: {len(built)} package(s)",
+            private=False)
     else:
         revision = None
     if not dry_run:
