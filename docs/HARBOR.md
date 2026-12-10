@@ -240,3 +240,9 @@ confirms publication, the snapshot's `harbor.content_hash` and `harbor.revision`
 record the server-side dataset version; the publication state and audit compare
 against those values. The task membership and all artifact digests remain
 unchanged across that metadata completion.
+
+Verified on 2026-12-10 against the published snapshot: the native dataset was
+downloaded with `harbor download zeredy879/syz-pulse-bench@spb-6b88c902acf25101`
+(five tasks), one task resolved with `harbor run --print-config`, and a local
+Docker run with the `nop` agent completed with zero exceptions and the expected
+zero reward. Hosted Harbor execution remains unverified.
