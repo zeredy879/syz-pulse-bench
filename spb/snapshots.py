@@ -90,6 +90,7 @@ def snapshot_document(config, release, tasks, dataset_content_hash,
             "status": harbor_state.get("status", "pending"),
             "tags": list(harbor_state.get("tags") or []),
             "revision": harbor_state.get("revision"),
+            "content_hash": harbor_state.get("dataset_content_hash"),
             "published_at": harbor_state.get("published_at"),
         },
     }
@@ -111,6 +112,35 @@ def write_snapshot(document, directory=SNAPSHOT_DIR):
         return path, False
     path.write_bytes(payload)
     return path, True
+
+
+def complete_publication(path, harbor):
+    """Fill Harbor publication metadata once, before the snapshot leaves pending.
+
+    Task membership and all content digests are immutable.  The only permitted
+    edit is recording the API-confirmed Harbor revision/tag after a pending
+    publication.  A snapshot that is already synced is never rewritten.
+    """
+    path = Path(path)
+    require(path.is_file(), f"snapshot not found: {path}")
+    document = json.loads(path.read_text(encoding="utf-8"))
+    require(document.get("schema_version") == SNAPSHOT_SCHEMA,
+            "unknown snapshot schema")
+    current = document.get("harbor") or {}
+    require(current.get("status") == "pending",
+            "only a pending snapshot may record its first Harbor publication")
+    updated = dict(document)
+    updated["harbor"] = {
+        "dataset": harbor.get("dataset") or current.get("dataset"),
+        "status": "synced",
+        "tags": list(harbor.get("tags") or current.get("tags") or []),
+        "revision": harbor.get("revision"),
+        "content_hash": harbor.get("dataset_content_hash") or harbor.get("content_hash"),
+        "published_at": harbor.get("published_at"),
+    }
+    path.write_text(json.dumps(updated, sort_keys=True, indent=1) + "\n",
+                    encoding="utf-8")
+    return updated
 
 
 def reference_document(document):
@@ -154,6 +184,7 @@ def load_reference(path=REFERENCE_FILE):
     return document
 
 
-__all__ = ["REFERENCE_FILE", "SNAPSHOT_DIR", "load_reference", "reference_document",
-           "set_reference", "snapshot_document", "verifier_revision",
-           "write_reference", "write_snapshot"]
+__all__ = ["REFERENCE_FILE", "SNAPSHOT_DIR", "complete_publication",
+           "load_reference", "reference_document", "set_reference",
+           "snapshot_document", "verifier_revision", "write_reference",
+           "write_snapshot"]

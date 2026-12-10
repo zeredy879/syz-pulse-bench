@@ -3,13 +3,14 @@
  "dataset_content_hash": "938055c444d18c1b608d825125a7a120d8ef39ea31960a05fed0cbc479c36681",
  "dataset_name": "zeredy879/syz-pulse-bench",
  "harbor": {
+  "content_hash": "38af38f36d9b64fed12e3f3dfe66b62315ffb137149274698d67fb160e29c628",
   "dataset": "zeredy879/syz-pulse-bench",
-  "published_at": null,
-  "revision": null,
-  "status": "pending",
+  "published_at": "2026-12-10T13:18:46Z",
+  "revision": 1,
+  "status": "synced",
   "tags": [
    "latest",
-   "6b88c902acf25101"
+   "spb-6b88c902acf25101"
   ]
  },
  "release_id": "6b88c902acf25101",

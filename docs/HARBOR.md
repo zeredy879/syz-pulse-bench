@@ -161,7 +161,7 @@ time. The task package itself is only a few tens of KiB.
 
 ```text
 Harbor Hub: zeredy879/syz-pulse-bench@latest       mutable, current active set
-Harbor Hub: zeredy879/syz-pulse-bench@<release>    immutable snapshot tag
+Harbor Hub: zeredy879/syz-pulse-bench@spb-<release> immutable snapshot tag
 Hugging Face: zeredy879/syz-pulse-bench            packages + release manifest
 Hugging Face: .../syz-pulse-bench-artifacts        kernel/disk/vmlinux/mount/text/oracle
 GitHub: catalog/release.json + catalog/snapshots   membership + digests

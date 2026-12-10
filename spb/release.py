@@ -84,7 +84,7 @@ def _bench_readme(tasks, retired, release_id, config):
         "or the rolling latest release:",
         "",
         "```bash",
-        f"harbor run -d {dataset}@{release_id} --agent <agent> --model <model>",
+        f"harbor run -d {dataset}@spb-{release_id} --agent <agent> --model <model>",
         f"harbor run -d {dataset}@latest --agent <agent> --model <model>",
         "```",
         "",

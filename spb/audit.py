@@ -40,7 +40,7 @@ def _harbor_audit(config, release, catalog, findings, warnings, *,
         if state.get("status") == "synced":
             if "latest" not in (state.get("tags") or []):
                 findings.append("Harbor synced state is missing the latest tag")
-            if release_id not in (state.get("tags") or []):
+            if f"spb-{release_id}" not in (state.get("tags") or []):
                 findings.append("Harbor synced state is missing the release snapshot tag")
         elif state.get("status") == "pending":
             if "credentials-missing" in str(state.get("error")):
@@ -99,7 +99,15 @@ def _harbor_audit(config, release, catalog, findings, warnings, *,
                     findings.append(f"snapshot package digest mismatch for {task_id}")
                 if row.get("harbor_name") != f"{config.harbor.namespace}/{task_id}":
                     findings.append(f"snapshot Harbor task name mismatch for {task_id}")
-            if snapshot.get("harbor", {}).get("status") == "synced" and state and state.get("status") != "synced":
+            snapshot_harbor = snapshot.get("harbor") or {}
+            if state and state.get("status") == "synced":
+                if snapshot_harbor.get("status") != "synced":
+                    findings.append("publication state is synced but the snapshot does not record it")
+                elif snapshot_harbor.get("content_hash") != state.get("dataset_content_hash"):
+                    findings.append("snapshot Harbor content hash does not match publication state")
+                elif snapshot_harbor.get("revision") != state.get("revision"):
+                    findings.append("snapshot Harbor revision does not match publication state")
+            if snapshot_harbor.get("status") == "synced" and state and state.get("status") != "synced":
                 findings.append("snapshot says Harbor synced but publication state does not")
     reference_path = Path(reference_file)
     if reference_path.is_file():

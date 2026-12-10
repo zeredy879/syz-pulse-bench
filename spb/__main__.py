@@ -232,8 +232,9 @@ def command_audit(arguments):
 
 def command_harbor_publish(arguments):
     from .harbor_publish import publish, load_state
-    from .snapshots import (REFERENCE_FILE, SNAPSHOT_DIR, load_reference,
-                            snapshot_document, write_reference, write_snapshot)
+    from .snapshots import (REFERENCE_FILE, SNAPSHOT_DIR, complete_publication,
+                            load_reference, snapshot_document, write_reference,
+                            write_snapshot)
     config = load_config(arguments.config)
     release = json.loads(Path(arguments.release).read_text(encoding="utf-8"))
     result = publish(
@@ -264,6 +265,9 @@ def command_harbor_publish(arguments):
             result["reference_created"] = True
     else:
         existing = json.loads(snapshot_path.read_text(encoding="utf-8"))
+        if (state.get("status") == "synced"
+                and (existing.get("harbor") or {}).get("status") != "synced"):
+            existing = complete_publication(snapshot_path, state)
         result["snapshot_id"] = existing.get("snapshot_id")
         result["snapshot_path"] = str(snapshot_path)
         result["snapshot_created"] = False

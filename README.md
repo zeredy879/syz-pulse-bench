@@ -34,26 +34,27 @@ public task.
 
 ## Quick Start
 
-The primary distribution is a pinned Harbor Hub snapshot. A single-task smoke
-test is the cheapest way to start:
+The native distribution is the Harbor Hub dataset
+[`zeredy879/syz-pulse-bench`](https://hub.harborframework.com/datasets/zeredy879/syz-pulse-bench).
+A single-task smoke test is the cheapest way to start:
 
 ```bash
 # install the pinned Harbor CLI
 python3 -m pip install 'harbor==0.28.0'
 
-# one task from the designated reference snapshot
-harbor run -d zeredy879/syz-pulse-bench@<snapshot-id> \
+# one task from the rolling latest snapshot
+harbor run -d zeredy879/syz-pulse-bench@latest \
   -i zeredy879/<task-id> \
   --agent <agent> --model <model>
 ```
 
-Run the full snapshot by omitting `-i`. The rolling `latest` tag is useful for
-exploration; leaderboard results must use an immutable release id.
+Run the full active snapshot by omitting `-i`. Leaderboard results must name
+the immutable snapshot in `catalog/reference-snapshot.json`; `latest` is only
+for exploration. The current reference snapshot and its task list are in
+[`catalog/reference-snapshot.json`](catalog/reference-snapshot.json) and
+[`catalog/snapshots/`](catalog/snapshots/).
 
-Harbor Hub publication is automated by the release workflow. The Hub link
-becomes live after the one-time `HARBOR_API_KEY` setup described in
-[docs/OPERATIONS.md](docs/OPERATIONS.md). The same tasks are available as
-Hugging Face packages:
+The same tasks are available as Hugging Face packages:
 
 ```bash
 hf download zeredy879/syz-pulse-bench "tasks/<package>.tar.gz" \

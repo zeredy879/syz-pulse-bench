@@ -1,16 +1,48 @@
 {
  "dataset": "zeredy879/syz-pulse-bench",
- "dataset_content_hash": "938055c444d18c1b608d825125a7a120d8ef39ea31960a05fed0cbc479c36681",
- "error": "credentials-missing: HARBOR_API_KEY is not set",
- "published_at": null,
+ "dataset_content_hash": "38af38f36d9b64fed12e3f3dfe66b62315ffb137149274698d67fb160e29c628",
+ "error": null,
+ "published_at": "2026-12-10T13:18:46Z",
  "release_id": "6b88c902acf25101",
- "revision": null,
+ "revision": 1,
  "schema_version": "1.0",
  "snapshot_id": "spb-6b88c902acf25101",
- "status": "pending",
+ "status": "synced",
  "tags": [
   "latest",
-  "6b88c902acf25101"
+  "spb-6b88c902acf25101"
+ ],
+ "task_results": [
+  {
+   "content_hash": "46d8167d3cd8f216a56b9fcd8f768ab6cd2615a71c98bf165584a4d8d6e0f242",
+   "name": "zeredy879/spb-14f3492e1db7",
+   "revision": 1,
+   "skipped": false
+  },
+  {
+   "content_hash": "2e47cc6199489059b0ce3f1af29801b0b19ad5a58576240b6cee870ed29b011f",
+   "name": "zeredy879/spb-3b8f7d14ad60",
+   "revision": 1,
+   "skipped": false
+  },
+  {
+   "content_hash": "f7e13ffb9964d4c03fa0515f7e81d1cd17199eeb6e5bc57ad0242475ca854325",
+   "name": "zeredy879/spb-b49e9f52a146",
+   "revision": 1,
+   "skipped": false
+  },
+  {
+   "content_hash": "3c69af3a2736ecf58a17604eb045ef4c1f81dc1a0df516a1ac4e2f1a3364504b",
+   "name": "zeredy879/spb-ca5377e2be2b",
+   "revision": 1,
+   "skipped": false
+  },
+  {
+   "content_hash": "84f37b7bbf231435502f2ed8a8899f4eb1ce116213bb95a950fce1d567ea0150",
+   "name": "zeredy879/spb-ee9ccf2cfabf",
+   "revision": 1,
+   "skipped": false
+  }
  ],
  "tasks": {
   "spb-14f3492e1db7": {
@@ -39,5 +71,15 @@
    "package_sha256": "1a13cf1642910c9464bfa0425d3aea23c92475ac10a1fdedf0214e31b93e0f65"
   }
  },
- "updated_at": "2026-12-10T13:12:59Z"
+ "updated_at": "2026-12-10T13:18:08Z",
+ "verification": {
+  "content_hash": "38af38f36d9b64fed12e3f3dfe66b62315ffb137149274698d67fb160e29c628",
+  "missing_task_count": 0,
+  "revision": 1,
+  "tags": [
+   "latest",
+   "spb-6b88c902acf25101"
+  ],
+  "task_count": 5
+ }
 }

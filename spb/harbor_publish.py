@@ -33,6 +33,16 @@ IGNORED_PARTS = {".git", "__pycache__", ".pytest_cache", ".DS_Store"}
 IGNORED_SUFFIXES = {".pyc", ".pyo"}
 
 
+def snapshot_tag(release_id):
+    """Return the immutable-ish release tag.
+
+    Harbor tags are technically mutable pointers, so the contract is "we never
+    move this tag".  Prefixing the content-addressed release id also avoids
+    Harbor's prohibition on all-numeric tags.
+    """
+    return f"spb-{release_id}"
+
+
 def harbor_installed():
     try:
         import harbor  # noqa: F401
@@ -243,6 +253,16 @@ def _state_changed(previous, current):
     return canonical_text(left) != canonical_text(right)
 
 
+def _format_exception(exc, depth=0):
+    """Flatten asyncio TaskGroup errors into a readable state message."""
+    if isinstance(exc, BaseExceptionGroup):
+        parts = [_format_exception(child, depth + 1)
+                 for child in exc.exceptions]
+        return " | ".join(part for part in parts if part)
+    message = str(exc).strip()
+    return f"{type(exc).__name__}: {message}" if message else type(exc).__name__
+
+
 def _base_state(config, release):
     return {
         "schema_version": STATE_SCHEMA,
@@ -263,12 +283,13 @@ async def _publish_with_harbor(config, release, build_dir, tasks):
     from harbor.publisher.publisher import Publisher
     publisher = Publisher()
     task_dirs = [Path(build_dir) / task_id for task_id in sorted(tasks)]
+    tag = snapshot_tag(release["release_id"])
     batch = await publisher.publish_tasks(
-        task_dirs, tags={release["release_id"]},
+        task_dirs, tags={tag},
         visibility="public" if config.harbor.public else "private",
         max_concurrency=4)
     dataset = await publisher.publish_dataset(
-        Path(build_dir), tags={release["release_id"]},
+        Path(build_dir), tags={tag},
         visibility="public" if config.harbor.public else "private",
         promote_tasks=config.harbor.public)
     task_results = [
@@ -276,12 +297,57 @@ async def _publish_with_harbor(config, release, build_dir, tasks):
          "skipped": result.skipped, "revision": result.revision}
         for result in batch.results
     ]
+    verification = await _verify_dataset(config, release, tag)
     return {
         "task_results": task_results,
         "dataset_content_hash": dataset.content_hash,
         "revision": dataset.revision,
         "skipped": dataset.skipped,
         "tags": list(dataset.tags or []),
+        "verified": verification,
+    }
+
+
+async def _verify_dataset(config, release, tag):
+    """Read the published dataset back and verify membership and tags."""
+    from harbor.api.client import create_client
+    dataset = config.harbor.dataset
+    organization, name = dataset.split("/", 1)
+    client = create_client()
+    manifest = await client.packages.get_version_manifest(
+        organization_name=organization, name=name, ref=tag)
+    if manifest is None:
+        raise RuntimeError(f"published dataset {dataset}@{tag} was not found")
+    tags = sorted([
+        item.tag async for item in client.packages.list_tags(
+            organization_name=organization, name=name)
+        if item.revision == manifest.revision
+    ])
+    # Harbor skips republishing identical content client-side.  If that path
+    # omitted a tag, apply it explicitly to the confirmed revision.  Tags are
+    # mutable pointers by protocol; this snapshot tag is never moved later.
+    for required in ("latest", tag):
+        if required not in tags:
+            await client.packages.tag_version(
+                organization_name=organization, name=name,
+                tag=required, revision=manifest.revision)
+            tags.append(required)
+    tags = sorted(set(tags))
+    expected_tasks = set(release["tasks"])
+    if manifest.missing_task_count:
+        raise RuntimeError(
+            f"published dataset has {manifest.missing_task_count} missing task(s)")
+    if len(manifest.tasks) != len(expected_tasks):
+        raise RuntimeError(
+            f"published task count {len(manifest.tasks)} != {len(expected_tasks)}")
+    if "latest" not in tags or tag not in tags:
+        raise RuntimeError(f"published dataset is missing tags: {tags}")
+    return {
+        "revision": manifest.revision,
+        "content_hash": manifest.content_hash,
+        "task_count": len(manifest.tasks),
+        "tags": tags,
+        "missing_task_count": manifest.missing_task_count,
     }
 
 
@@ -326,7 +392,7 @@ def publish(config, release, *, build_dir=DEFAULT_BUILD_DIR,
     content_hash = materialized["dataset_content_hash"]
     state = _base_state(config, release)
     state["dataset_content_hash"] = content_hash
-    state["tags"] = ["latest", release_id]
+    state["tags"] = ["latest", snapshot_tag(release_id)]
     if dry_run:
         return {
             "status": "dry-run",
@@ -367,7 +433,7 @@ def publish(config, release, *, build_dir=DEFAULT_BUILD_DIR,
     except Exception as exc:  # noqa: BLE001 - publication errors are state, not crash
         state["status"] = "pending"
         state["tasks"] = materialized["tasks"]
-        state["error"] = f"{type(exc).__name__}: {exc}"[:2000]
+        state["error"] = _format_exception(exc)[:2000]
         if _state_changed(previous, state):
             write_state(state, state_path)
         return {"status": "pending", "release_id": release_id,
@@ -379,10 +445,11 @@ def publish(config, release, *, build_dir=DEFAULT_BUILD_DIR,
         "status": "synced",
         "dataset_content_hash": result["dataset_content_hash"],
         "revision": result["revision"],
-        "tags": result["tags"] or ["latest", release_id],
+        "tags": result["tags"] or ["latest", snapshot_tag(release_id)],
         "published_at": utc(dt.datetime.now(dt.timezone.utc).isoformat()),
         "error": None,
         "task_results": result["task_results"],
+        "verification": result.get("verified"),
     })
     write_state(state, state_path)
     return {
@@ -399,4 +466,4 @@ def publish(config, release, *, build_dir=DEFAULT_BUILD_DIR,
 
 
 __all__ = ["compute_task_digest", "dataset_content_hash", "harbor_installed",
-           "load_state", "materialize", "publish", "write_state"]
+           "load_state", "materialize", "publish", "snapshot_tag", "write_state"]
