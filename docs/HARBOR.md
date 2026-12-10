@@ -231,3 +231,12 @@ QEMU.
   with both the image build and the QEMU boot.
 
 Do not advertise cloud execution support that has not been tested.
+
+### Snapshot hash semantics
+
+A snapshot records two related values. `dataset_content_hash` is the local
+Harbor manifest hash computed from the pinned task digests. Once the API
+confirms publication, the snapshot's `harbor.content_hash` and `harbor.revision`
+record the server-side dataset version; the publication state and audit compare
+against those values. The task membership and all artifact digests remain
+unchanged across that metadata completion.
