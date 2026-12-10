@@ -32,3 +32,10 @@ verifier_timeout_sec = 3300.0
 build_timeout_sec = 1800
 boot_timeout_sec = 900
 run_timeout_sec = 600
+
+[harbor]
+# Harbor Hub namespace and dataset. Change these to the account/organization that
+# owns the published dataset. The task names are <namespace>/<task-id>.
+namespace = "zeredy879"
+dataset = "zeredy879/syz-pulse-bench"
+public = true

@@ -1,9 +1,9 @@
 name: Release
 
-# Daily: turn the committed catalog plus the archived materials into generic
-# Harbor task packages, upload changed packages and the release manifest to the
-# bench dataset, then commit the manifest.  Release never talks to syzbot; it
-# only reads the committed catalog and the artifacts dataset.
+# Daily: rebuild the lightweight Harbor task packages from the committed catalog,
+# upload changed packages and the release manifest to Hugging Face, publish the
+# active snapshot as a native Harbor Hub dataset, and commit the resulting
+# release/snapshot/publication state. Release never talks to syzbot.
 
 on:
   schedule:
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Build packages and the manifest without uploading or committing'
+        description: 'Build and validate without uploading or committing'
         required: false
         type: boolean
         default: false
@@ -24,18 +24,12 @@ concurrency:
 
 jobs:
   release:
-    name: Build and publish Harbor packages
-    # Scheduled runs only fire on the default branch of the canonical github.com
-    # repository; a fork inherits no HF_TOKEN secret.
+    name: Build and publish the active snapshot
     if: github.server_url == 'https://github.com' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
-    # Rebuilds every active package from its archived materials; only changed
-    # packages are uploaded.  Time is mostly network bound and grows with the
-    # catalog; a full rebuild of a few hundred tasks still fits comfortably.
-    timeout-minutes: 60
+    timeout-minutes: 90
     permissions:
       contents: write
-    # Same write lock as capture.yml: both append commits to the default branch.
     concurrency:
       group: spb-catalog-write
       cancel-in-progress: false
@@ -43,6 +37,9 @@ jobs:
       PYTHONUNBUFFERED: '1'
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       DRY_RUN: ${{ inputs.dry_run }}
+      HARBOR_VERSION: '0.28.0'
+      PACKAGE_CACHE: ${{ runner.temp }}/harbor-packages
+      HARBOR_STATE: catalog/harbor-publication.json
     steps:
       - name: Check out the default branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -56,58 +53,89 @@ jobs:
           cache-dependency-path: pyproject.toml
       - name: Install the project
         run: python -m pip install --disable-pip-version-check .
+      - name: Install the pinned Harbor CLI
+        if: github.event_name != 'workflow_dispatch' || inputs.dry_run != true
+        run: python -m pip install --disable-pip-version-check "harbor==${HARBOR_VERSION}"
       - name: Check the committed catalog
         id: catalog
         run: |
           set -euo pipefail
-          # release() reads catalog/tasks.jsonl without a missing-file fallback;
-          # a fresh repository has nothing to release yet, so skip cleanly
-          # instead of failing the daily schedule before the first capture.
-          if [ -f catalog/tasks.jsonl ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
+          if [ ! -f catalog/tasks.jsonl ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Release skipped::catalog/tasks.jsonl is not committed yet; capture must record a task first."
+            echo "::notice title=Release skipped::catalog/tasks.jsonl is not committed yet."
+            exit 0
           fi
-      - name: Check the hub token
+          if [ -f catalog/release.json ]; then
+            python -m spb audit --no-remote >/dev/null
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Check the Hugging Face token
         if: steps.catalog.outputs.ready == 'true'
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           set -euo pipefail
           if [ -z "${HF_TOKEN:-}" ]; then
-            echo "::error::HF_TOKEN is not configured; release reads the artifacts dataset and writes the bench dataset."
+            echo "::error::HF_TOKEN is not configured; release cannot read artifacts or write packages."
             exit 1
           fi
-      - name: Build and publish packages
-        id: publish
+      - name: Build the Hugging Face release
+        id: hf
         if: steps.catalog.outputs.ready == 'true'
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           set -euo pipefail
-          set --
-          if [ "${DRY_RUN:-false}" = "true" ]; then set -- --dry-run; fi
+          set -- --package-cache "${PACKAGE_CACHE}"
+          if [ "${DRY_RUN:-false}" = "true" ]; then set -- "$@" --dry-run; fi
           python -m spb release "$@" | tee "${RUNNER_TEMP}/release-summary.json"
-          # A non-dry run must have produced a new manifest; the checked-out
-          # manifest would otherwise be committed again as if it were fresh.
-          # release() stamps created_at, so a successful run always changes it.
-          if [ "${DRY_RUN:-false}" != "true" ]; then
-            if [ -z "$(git status --porcelain -- catalog/release.json)" ]; then
-              echo "::error::Release finished without writing a new catalog/release.json."
-              exit 1
-            fi
-          fi
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          summary = json.load(open(os.environ["RUNNER_TEMP"] + "/release-summary.json", encoding="utf-8"))
+          print("changed=" + str(summary.get("changed", False)).lower())
+          print("release_id=" + str(summary.get("release_id") or ""))
+          PY
+      - name: Build and publish the Harbor Hub snapshot
+        id: harbor
+        if: steps.catalog.outputs.ready == 'true' && (github.event_name == 'schedule' || inputs.dry_run != true)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HARBOR_API_KEY: ${{ secrets.HARBOR_API_KEY }}
+        run: |
+          set -euo pipefail
+          set +e
+          python -m spb harbor-publish \
+            --allow-missing-credentials \
+            --package-cache "${PACKAGE_CACHE}" \
+            --state "${HARBOR_STATE}" | tee "${RUNNER_TEMP}/harbor-summary.json"
+          rc=${PIPESTATUS[0]}
+          set -e
+          summary_path="${RUNNER_TEMP}/harbor-summary.json"
+          status=$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("status", "unknown"))' "$summary_path" 2>/dev/null || echo unknown)
+          snapshot_id=$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("snapshot_id") or "")' "$summary_path" 2>/dev/null || echo "")
+          error=$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("error") or "")' "$summary_path" 2>/dev/null || echo "")
+          {
+            echo "rc=${rc}"
+            echo "status=${status}"
+            echo "snapshot_id=${snapshot_id}"
+            echo "error=${error}"
+          } >> "$GITHUB_OUTPUT"
+          # The commit below must run even when publication failed, so the
+          # pending state and recovery snapshot are durable. The final step
+          # turns a configured-but-failed publication into a failed run.
+          exit 0
       - name: Upload the release recovery copy
-        # If the commit below cannot be pushed, the new manifest survives in this
-        # artifact: download it from the failed run and commit it by hand.
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: spb-release
           path: |
             catalog/release.json
+            catalog/harbor-publication.json
+            catalog/reference-snapshot.json
+            catalog/snapshots
             ${{ runner.temp }}/release-summary.json
+            ${{ runner.temp }}/harbor-summary.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Summarize the release
@@ -119,22 +147,20 @@ jobs:
             echo ""
             if [ "${DRY_RUN:-false}" = "true" ]; then
               echo "- mode: dry run (nothing was uploaded or committed)"
-              if [ -s "${RUNNER_TEMP}/release-summary.json" ]; then
-                echo '```json'
-                head -n 40 "${RUNNER_TEMP}/release-summary.json"
-                echo '```'
-              fi
-            elif [ -s catalog/release.json ]; then
-              python -c 'import json; m=json.load(open("catalog/release.json", encoding="utf-8")); print("- release id: `%s`\n- created: %s\n- active tasks: %d\n- retired tasks: %d" % (m.get("release_id", "unknown"), m.get("created_at", "unknown"), len(m.get("tasks") or {}), len(m.get("retired") or {})))'
-            elif [ -s "${RUNNER_TEMP}/release-summary.json" ]; then
+            fi
+            if [ -s catalog/release.json ]; then
+              python -c 'import json; m=json.load(open("catalog/release.json", encoding="utf-8")); print("- release: `%s`" % m.get("release_id", "unknown")); print("- active tasks: %d" % len(m.get("tasks") or {})); print("- retired tasks: %d" % len(m.get("retired") or {}))'
+            fi
+            if [ -s catalog/harbor-publication.json ]; then
+              python -c 'import json; s=json.load(open("catalog/harbor-publication.json", encoding="utf-8")); print("- Harbor status: `%s`" % s.get("status")); print("- Harbor dataset: `%s`" % s.get("dataset")); print("- Harbor snapshot: `%s`" % s.get("snapshot_id")); print("- Harbor note: %s" % s.get("error")) if s.get("error") else None'
+            fi
+            if [ -s "${RUNNER_TEMP}/harbor-summary.json" ]; then
               echo '```json'
-              head -n 40 "${RUNNER_TEMP}/release-summary.json"
+              head -n 60 "${RUNNER_TEMP}/harbor-summary.json"
               echo '```'
-            else
-              echo "- no manifest or summary was produced; the release step failed before finishing"
             fi
           } >> "$GITHUB_STEP_SUMMARY" || true
-      - name: Commit the release manifest
+      - name: Commit release and publication state
         if: steps.catalog.outputs.ready == 'true' && (github.event_name == 'schedule' || inputs.dry_run != true)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -146,23 +172,41 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- catalog/release.json
+          git add -- catalog/release.json catalog/harbor-publication.json catalog/reference-snapshot.json catalog/snapshots
           if git diff --cached --quiet; then
-            echo "::notice::The release manifest is already current; nothing to commit."
+            echo "::notice::Release and publication state are already current; nothing to commit."
             exit 0
           fi
           release_id=$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["release_id"])' catalog/release.json)
-          git commit -m "release: publish ${release_id}"
-          # Narrow the stored credential to the single push; retry a rejected
-          # push by rebasing onto the new tip (never force-push).
+          git commit -m "release: publish ${release_id} and record Harbor state"
           gh auth setup-git
           for attempt in 1 2 3; do
             if git push origin "HEAD:${DEFAULT_BRANCH}"; then
-              echo "Pushed the release manifest on attempt ${attempt}."
+              echo "Pushed release state on attempt ${attempt}."
               exit 0
             fi
             echo "::warning::Push rejected; rebasing onto origin/${DEFAULT_BRANCH} (attempt ${attempt}/3)."
             git pull --rebase --autostash origin "${DEFAULT_BRANCH}"
           done
-          echo "::error::Could not push the release manifest after three attempts; it is preserved in the spb-release artifact."
+          echo "::error::Could not push release state after three attempts; it is preserved in the spb-release artifact."
           exit 1
+      - name: Enforce a successful Harbor publication when credentials are configured
+        if: steps.catalog.outputs.ready == 'true' && (github.event_name == 'schedule' || inputs.dry_run != true)
+        env:
+          HARBOR_API_KEY: ${{ secrets.HARBOR_API_KEY }}
+          HARBOR_RC: ${{ steps.harbor.outputs.rc }}
+        run: |
+          set -euo pipefail
+          status=$(python -c 'import json; print(json.load(open("catalog/harbor-publication.json", encoding="utf-8")).get("status"))')
+          if [ -n "${HARBOR_API_KEY:-}" ] && [ "${HARBOR_RC:-0}" != "0" ]; then
+            echo "::error::The Harbor publication command failed (rc=${HARBOR_RC:-unknown}); the committed state is pending and will be retried by the next release."
+            exit 1
+          fi
+          if [ -z "${HARBOR_API_KEY:-}" ]; then
+            echo "::notice title=Harbor publication pending::HARBOR_API_KEY is not configured; the snapshot is committed with status '${status}'. Add the secret to publish the native dataset."
+            exit 0
+          fi
+          if [ "${status}" != "synced" ]; then
+            echo "::error::Harbor publication failed; see the Harbor summary and catalog/harbor-publication.json. The state is committed and the next release retries safely."
+            exit 1
+          fi

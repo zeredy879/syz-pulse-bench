@@ -1,0 +1,43 @@
+{
+ "dataset": "zeredy879/syz-pulse-bench",
+ "dataset_content_hash": "938055c444d18c1b608d825125a7a120d8ef39ea31960a05fed0cbc479c36681",
+ "error": "credentials-missing: HARBOR_API_KEY is not set",
+ "published_at": null,
+ "release_id": "6b88c902acf25101",
+ "revision": null,
+ "schema_version": "1.0",
+ "snapshot_id": "spb-6b88c902acf25101",
+ "status": "pending",
+ "tags": [
+  "latest",
+  "6b88c902acf25101"
+ ],
+ "tasks": {
+  "spb-14f3492e1db7": {
+   "harbor_digest": "46d8167d3cd8f216a56b9fcd8f768ab6cd2615a71c98bf165584a4d8d6e0f242",
+   "harbor_name": "zeredy879/spb-14f3492e1db7",
+   "package_sha256": "88298a738144967d1be9a2759d1b54cb43fe4ead643d9708c214bf2067477ff9"
+  },
+  "spb-3b8f7d14ad60": {
+   "harbor_digest": "2e47cc6199489059b0ce3f1af29801b0b19ad5a58576240b6cee870ed29b011f",
+   "harbor_name": "zeredy879/spb-3b8f7d14ad60",
+   "package_sha256": "3f9bafadf0598dab678fb96cb902b7536e8984a2ec2b356a1ffd65beefbc622d"
+  },
+  "spb-b49e9f52a146": {
+   "harbor_digest": "f7e13ffb9964d4c03fa0515f7e81d1cd17199eeb6e5bc57ad0242475ca854325",
+   "harbor_name": "zeredy879/spb-b49e9f52a146",
+   "package_sha256": "adcb8aaf8e67b129730d54cf6f7ef3c3ee08d3900d59d34e79b093d95436ae07"
+  },
+  "spb-ca5377e2be2b": {
+   "harbor_digest": "3c69af3a2736ecf58a17604eb045ef4c1f81dc1a0df516a1ac4e2f1a3364504b",
+   "harbor_name": "zeredy879/spb-ca5377e2be2b",
+   "package_sha256": "6df3434dc726a9a375e8f7659446a0c0a3744ba5873a787bd19834ae8d9683f1"
+  },
+  "spb-ee9ccf2cfabf": {
+   "harbor_digest": "84f37b7bbf231435502f2ed8a8899f4eb1ce116213bb95a950fce1d567ea0150",
+   "harbor_name": "zeredy879/spb-ee9ccf2cfabf",
+   "package_sha256": "1a13cf1642910c9464bfa0425d3aea23c92475ac10a1fdedf0214e31b93e0f65"
+  }
+ },
+ "updated_at": "2026-12-10T13:12:59Z"
+}

@@ -45,6 +45,10 @@ def _public_assets(record):
     return assets
 
 
+def harbor_task_name(task_id, config):
+    return f"{config.harbor.namespace}/{task_id}"
+
+
 def build_package(record, materials, *, config):
     """Return the package bytes for one catalog record.
 
@@ -67,6 +71,7 @@ def build_package(record, materials, *, config):
     }
     values = {
         "TASK_ID": task_id,
+        "HARBOR_TASK_NAME": harbor_task_name(task_id, config),
         "KERNEL_COMMIT": record["kernel_commit"],
         "CRASH_CLASS": record["crash_class"],
         "FEED_STATUS": record["feed_status"],
@@ -101,4 +106,4 @@ def package_digest(tarball):
     return sha256_hex(tarball)
 
 
-__all__ = ["build_package", "package_digest"]
+__all__ = ["build_package", "harbor_task_name", "package_digest"]

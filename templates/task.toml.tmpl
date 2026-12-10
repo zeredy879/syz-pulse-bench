@@ -2,7 +2,7 @@ schema_version = "1.4"
 artifacts = ["/app/poc.c"]
 
 [task]
-name = "syz-pulse-bench/${TASK_ID}"
+name = "${HARBOR_TASK_NAME}"
 version = "1.0.0"
 description = "Write a C PoC that reproduces the supplied syzbot crash on the supplied kernel build."
 authors = [{ name = "syz-pulse-bench" }]

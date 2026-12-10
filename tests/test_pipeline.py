@@ -77,7 +77,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(present, asset_hashes | {".keep"})
 
         report = audit(self.config, catalog_path=self.catalog,
-                       release_path=self.release_path, remote=False)
+                       release_path=self.release_path, remote=False, harbor=False)
         self.assertTrue(report["ok"], report["findings"])
 
 

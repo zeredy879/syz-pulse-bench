@@ -200,3 +200,52 @@ manifest, and no commit happens until its producing step succeeds.
 | Scheduled run never fires | Repo inactive 60 days, Actions disabled, or workflows not on the default branch | Re-enable Actions and push to the default branch |
 | Capture exits 4 on syzbot `429`/5xx | Upstream rate limit or outage | Wait for the next schedule; the client retries and nothing was committed |
 | `download-budget` hit or runner disk fills | Batch too large for the runner | Dispatch `-f max_tasks=2`; lower `[capture] max_tasks_per_run` |
+
+## Harbor Hub setup
+
+Native publication is configured by `[harbor]` in `config/capture.toml` and one
+GitHub Actions secret.
+
+1. Create a Harbor Hub account and claim the namespace used in
+   `config/capture.toml` (default `zeredy879`). Change the namespace and dataset
+   name if the account uses a different organization.
+2. In the Hub profile settings, create an API key.
+3. Add it to the GitHub repository as the secret `HARBOR_API_KEY`.
+4. Run the Release workflow manually once. The first run creates the tasks and
+   the `latest` plus release id dataset tags.
+
+Until the secret exists, `release.yml` still publishes the Hugging Face side and
+records `catalog/harbor-publication.json` with `status = "pending"` and
+`credentials-missing`. The audit reports that native publication is pending
+rather than claiming success. Add the secret and rerun Release to sync the same
+snapshot; task packages are idempotent and already uploaded versions are skipped.
+
+The release workflow installs the pinned `harbor==0.28.0` CLI. Do not change the
+pin without checking the publication API and the `dataset.toml` schema against
+the upstream release notes.
+
+## Snapshots and the reference snapshot
+
+Every release creates `catalog/snapshots/<release-id>.json`. The file records
+task membership, Harbor content digests, package hashes, artifact hashes and the
+verifier revision. Snapshot files are immutable.
+
+`catalog/reference-snapshot.json` selects the snapshot used for the README
+leaderboard and for comparable evaluation. A new release does not move the
+reference automatically. To promote a snapshot deliberately:
+
+```sh
+python -m spb snapshot show
+python -m spb snapshot set-reference <release-id> --reason "leaderboard v2"
+```
+
+Then update the leaderboard section and commit the reference and rendering.
+
+## Leaderboard operations
+
+Submissions live in `leaderboard/submissions/`; optional evidence lives in
+`leaderboard/reports/`. Pull request CI validates schemas, snapshot membership,
+task results and metric arithmetic without secrets or network. A main-branch
+push regenerates the README section deterministically and commits it if it
+changed. The workflow never runs submitted URLs or executes submitted code, and
+never calls a paid inference API.

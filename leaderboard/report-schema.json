@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zeredy879/syz-pulse-bench/blob/main/leaderboard/report-schema.json",
+  "title": "Syz Pulse Bench local artifact-validation report",
+  "description": "Maintainer-produced report at leaderboard/reports/<submission_id>.json. When it validates, the submission is displayed with the artifact-validated trust level. A Harbor-native trial or job result JSON is also accepted; see spb/leaderboard.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "submission_id",
+    "generated_at",
+    "evaluator",
+    "dataset_revision",
+    "task_results",
+    "tasks_solved",
+    "tasks_total",
+    "pass_at_1"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "submission_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "evaluator": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Maintainer or tool that produced this report."
+    },
+    "dataset_revision": {
+      "type": "string",
+      "pattern": "^(?:spb-)?[0-9a-f]{16}$"
+    },
+    "task_results": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["task_id", "reward"],
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "pattern": "^spb-[a-z0-9][a-z0-9-]{0,63}$"
+          },
+          "reward": {
+            "type": "integer",
+            "enum": [0, 1]
+          }
+        }
+      }
+    },
+    "tasks_solved": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tasks_total": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "pass_at_1": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "artifact_urls": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^https://[^\\s]+$"
+      },
+      "description": "Evidence URLs that were opened and checked while producing this report."
+    },
+    "verifier_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Snapshot verifier_revision the artifacts were checked against, when known."
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 4000
+    }
+  }
+}

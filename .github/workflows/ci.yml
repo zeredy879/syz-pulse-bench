@@ -39,6 +39,11 @@ jobs:
         # Prints a small summary; fails if a committed JSON Lines record is
         # malformed or duplicated.
         run: python -m spb catalog
+      - name: Validate the community leaderboard
+        # Offline, read-only: no secrets and no network.
+        run: python -m spb leaderboard validate
+      - name: Check that the README leaderboard is current
+        run: python -m spb leaderboard render --check
       - name: Cross-check the catalog and release manifest offline
         # Read-only: no network, no credentials.  Fails if the manifest is
         # malformed or references tasks that are not in the catalog.

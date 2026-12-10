@@ -138,3 +138,96 @@ separate verifier, fixtures, no oracle/vmlinux, deterministic bytes);
 and checks the exact archived bytes land in both asset trees. At the data level,
 `python -m spb audit --no-remote` checks catalog/release consistency and
 `harbor lint` checks the rendered task directory.
+
+## Native Harbor Hub publication
+
+The release workflow publishes the active snapshot as a native Harbor Hub
+dataset using the official Harbor 0.28 CLI. The Hub dataset is
+`zeredy879/syz-pulse-bench`; each task is published as
+`zeredy879/<task-id>`.
+
+The publication layer is intentionally thin:
+
+1. materialize the lightweight Hugging Face packages into
+   `dist/harbor/<task-id>/`;
+2. compute Harbor content digests and write a pinned `dataset.toml`;
+3. publish the tasks and the dataset with `latest` plus the release id tag;
+4. record `catalog/harbor-publication.json` and
+   `catalog/snapshots/<release-id>.json`.
+
+Kernel, disk, vmlinux, mount and oracle bytes are not uploaded to Harbor. They
+remain in the Hugging Face artifacts dataset and are fetched at Docker build
+time. The task package itself is only a few tens of KiB.
+
+```text
+Harbor Hub: zeredy879/syz-pulse-bench@latest       mutable, current active set
+Harbor Hub: zeredy879/syz-pulse-bench@<release>    immutable snapshot tag
+Hugging Face: zeredy879/syz-pulse-bench            packages + release manifest
+Hugging Face: .../syz-pulse-bench-artifacts        kernel/disk/vmlinux/mount/text/oracle
+GitHub: catalog/release.json + catalog/snapshots   membership + digests
+```
+
+The community leaderboard pins an immutable release id, not `latest`.
+
+### Authentication
+
+Publication requires a Harbor Hub API key. Create one in the Hub profile
+settings, then add it as the GitHub Actions secret `HARBOR_API_KEY`.
+`harbor` reads the key from the environment; it is never committed.
+
+The Harbor namespace and dataset are configured in `config/capture.toml`:
+
+```toml
+[harbor]
+namespace = "zeredy879"
+dataset = "zeredy879/syz-pulse-bench"
+public = true
+```
+
+Set them to the account or organization that owns the Hub package. The first
+publication may require the account to have claimed the namespace.
+
+### Publication state and retries
+
+`catalog/harbor-publication.json` is the cross-platform publication record:
+
+```json
+{
+  "status": "synced",
+  "release_id": "...",
+  "dataset": "zeredy879/syz-pulse-bench",
+  "dataset_content_hash": "...",
+  "revision": 3,
+  "tags": ["latest", "..."],
+  "published_at": "..."
+}
+```
+
+`status` is `synced` only after the Harbor API confirms the dataset. The
+release workflow also records `pending` state, snapshots and a recovery copy
+before failing a configured publication. A failed run is retryable: task
+packages are content-addressed, Harbor skips existing task versions, and the
+next release updates the same snapshot. The GitHub and Hugging Face sides can
+succeed while Harbor remains pending; the audit reports that state explicitly.
+
+If the API key is absent, the workflow records a pending state with
+`credentials-missing` and continues the Hugging Face release. It never reports
+a native dataset as published.
+
+### Runtime compatibility
+
+Harbor registry compatibility and Harbor-hosted execution compatibility are
+separate. Native publication does not imply that every hosted sandbox can run
+QEMU.
+
+- A task requires an x86_64 Linux host with Docker and enough disk for the
+  task image plus its kernel/disk assets.
+- The verifier uses QEMU TCG, not KVM. It does not require nested
+  virtualization, but boot time is longer than native execution.
+- The agent and verifier containers use `network_mode = "no-network"`. Image
+  build is the only network step and fetches the pinned Hugging Face assets.
+- Hosted Harbor execution has not been validated for this benchmark. Use a
+  self-hosted Harbor environment unless a hosted sandbox is explicitly tested
+  with both the image build and the QEMU boot.
+
+Do not advertise cloud execution support that has not been tested.

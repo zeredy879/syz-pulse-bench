@@ -1,0 +1,156 @@
+name: Leaderboard
+
+# Community leaderboard. A pull request adds JSON submissions that cite an
+# immutable snapshot and link public evidence; the validation job is read-only,
+# uses no secrets and never fetches an evidence URL. A push to the default
+# branch of the canonical repository re-renders the README table and commits
+# only the generated section between the leaderboard markers. Fork pushes and
+# non-default branches never get the write job.
+
+on:
+  pull_request:
+    paths:
+      - 'leaderboard/**'
+      - 'spb/leaderboard.py'
+      - 'tests/test_leaderboard.py'
+      - 'catalog/snapshots/**'
+      - 'catalog/reference-snapshot.json'
+      - '.github/workflows/leaderboard.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'leaderboard/**'
+      - 'spb/leaderboard.py'
+      - 'tests/test_leaderboard.py'
+      - 'catalog/snapshots/**'
+      - 'catalog/reference-snapshot.json'
+      - '.github/workflows/leaderboard.yml'
+      # A hand edit to the generated section is healed by the next push; the
+      # render commit only touches README.md, which stops after one no-op run.
+      - 'README.md'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  # Required by the leaderboard contract: exactly one render at a time.
+  group: spb-leaderboard
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate submissions
+    # Pull requests, including fork pull requests, and manual runs. Read-only:
+    # no secrets, no write permission, no network access to submitted links.
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install the project
+        run: python -m pip install --disable-pip-version-check .
+      - name: Validate schemas, snapshots and metrics
+        # Schema, immutable-snapshot membership, arithmetic checks and trust
+        # assignment only. The report is kept for the job summary below.
+        run: |
+          set -euo pipefail
+          python -m spb leaderboard validate | tee "${RUNNER_TEMP}/leaderboard-validation.json"
+      - name: Summarize the validation
+        if: always()
+        run: |
+          set -euo pipefail
+          {
+            echo "## Leaderboard validation"
+            echo ""
+            if [ -s "${RUNNER_TEMP}/leaderboard-validation.json" ]; then
+              python -c 'import json,sys; r=json.load(open(sys.argv[1], encoding="utf-8")); c=r["counts"]; t=c["trust"]; print("- ok: %s\n- submissions: %d\n- valid: %d\n- invalid: %d\n- trust: self-reported=%d, artifact-validated=%d, independently-reproduced=%d\n- errors: %d\n- warnings: %d" % (str(r["ok"]).lower(), c["submissions"], c["valid"], c["invalid"], t["self-reported"], t["artifact-validated"], t["independently-reproduced"], len(r["errors"]), len(r["warnings"])))' "${RUNNER_TEMP}/leaderboard-validation.json"
+              echo ""
+              echo '```json'
+              head -n 120 "${RUNNER_TEMP}/leaderboard-validation.json"
+              echo '```'
+            else
+              echo "- no report was produced; validation failed before it finished"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY" || true
+
+  render:
+    name: Render and commit the leaderboard section
+    # Canonical repository, default branch, push or manual dispatch only. This
+    # is the only job with write permission; fork pushes never reach it.
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.server_url == 'https://github.com' &&
+      github.repository == 'zeredy879/syz-pulse-bench' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      PYTHONUNBUFFERED: '1'
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install the project
+        run: python -m pip install --disable-pip-version-check .
+      - name: Validate before rendering
+        # A broken submission must never be rendered as a score.
+        run: python -m spb leaderboard validate
+      - name: Render the README section
+        run: python -m spb leaderboard render --write
+      - name: Commit the rendered section
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ ! -f README.md ]; then
+            echo "::error::README.md is missing; cannot commit the leaderboard section."
+            exit 1
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Stage only the generated README section; nothing else may change.
+          git add -- README.md
+          if git diff --cached --quiet; then
+            echo "::notice title=Leaderboard unchanged::The rendered section already matches the committed README."
+            exit 0
+          fi
+          git commit -m "leaderboard: render community results"
+          # The checkout deliberately stores no credentials; install the job
+          # token only for the push, and retry a rejected push by rebasing the
+          # generated section onto the new tip (never force-push).
+          gh auth setup-git
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${DEFAULT_BRANCH}"; then
+              echo "Pushed the rendered leaderboard section on attempt ${attempt}."
+              exit 0
+            fi
+            echo "::warning::Push rejected; rebasing onto origin/${DEFAULT_BRANCH} (attempt ${attempt}/3)."
+            git pull --rebase --autostash origin "${DEFAULT_BRANCH}"
+          done
+          echo "::error::Could not push the rendered leaderboard section after three attempts."
+          exit 1

@@ -53,11 +53,19 @@ class VerifierSettings:
 
 
 @dataclass(frozen=True)
+class HarborSettings:
+    namespace: str
+    dataset: str
+    public: bool
+
+
+@dataclass(frozen=True)
 class Config:
     source: SourceSettings
     storage: StorageSettings
     capture: CaptureSettings
     verifier: VerifierSettings
+    harbor: HarborSettings
 
 
 def _require_table(values, name):
@@ -76,6 +84,9 @@ def load_config(path=None):
     storage = _require_table(data, "storage")
     capture = _require_table(data, "capture")
     verifier = _require_table(data, "verifier")
+    harbor = data.get("harbor") or {}
+    namespace = str(harbor.get("namespace") or "zeredy879")
+    dataset = str(harbor.get("dataset") or f"{namespace}/syz-pulse-bench")
     settings = Config(
         source=SourceSettings(
             base_url=source["base_url"], feed_open=source["feed_open"],
@@ -109,6 +120,11 @@ def load_config(path=None):
             build_timeout_sec=int(verifier["build_timeout_sec"]),
             boot_timeout_sec=int(verifier["boot_timeout_sec"]),
             run_timeout_sec=int(verifier["run_timeout_sec"]),
+        ),
+        harbor=HarborSettings(
+            namespace=namespace,
+            dataset=dataset,
+            public=bool(harbor.get("public", True)),
         ),
     )
     return settings

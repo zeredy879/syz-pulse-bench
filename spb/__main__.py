@@ -63,6 +63,10 @@ def _artifact_readme(catalog):
         "reports and reproducers, and its files are here for reproducibility and",
         "verification, not as agent training data.",
         "",
+        "The benchmark is published as a native Harbor Hub dataset and mirrored as",
+        "Hugging Face task packages. This repository holds only the archived bytes",
+        "those distributions reference.",
+        "",
         "## Contents",
         "",
         "| Path | Role |",
@@ -113,6 +117,8 @@ def _artifact_readme(catalog):
         "## Links",
         "",
         "- [Bench dataset](https://huggingface.co/datasets/zeredy879/syz-pulse-bench)",
+        "- [Harbor Hub dataset](https://hub.harborframework.com/datasets/zeredy879/syz-pulse-bench)",
+        "- [Community leaderboard](https://github.com/zeredy879/syz-pulse-bench#community-leaderboard)",
         "- [GitHub repository](https://github.com/zeredy879/syz-pulse-bench)",
         "- [Workflow](https://github.com/zeredy879/syz-pulse-bench/blob/main/docs/WORKFLOW.md)",
         "",
@@ -224,6 +230,67 @@ def command_audit(arguments):
     return 0 if report["ok"] else 3
 
 
+def command_harbor_publish(arguments):
+    from .harbor_publish import publish, load_state
+    from .snapshots import (REFERENCE_FILE, SNAPSHOT_DIR, load_reference,
+                            snapshot_document, write_reference, write_snapshot)
+    config = load_config(arguments.config)
+    release = json.loads(Path(arguments.release).read_text(encoding="utf-8"))
+    result = publish(
+        config, release, build_dir=arguments.build_dir,
+        package_cache=arguments.package_cache,
+        token=os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN"),
+        state_path=arguments.state, dry_run=arguments.dry_run,
+        force=arguments.force,
+        allow_missing_credentials=arguments.allow_missing_credentials)
+    if arguments.dry_run:
+        _json(result)
+        return 0
+    state = load_state(arguments.state) or {}
+    snapshot_path = Path(arguments.snapshot_dir) / (release["release_id"] + ".json")
+    if not snapshot_path.exists():
+        document = snapshot_document(
+            config, release, result.get("tasks") or {},
+            result.get("dataset_content_hash") or "",
+            state, catalog_path=arguments.catalog,
+            created_at=release.get("created_at"))
+        path, created = write_snapshot(document, arguments.snapshot_dir)
+        result["snapshot_id"] = document["snapshot_id"]
+        result["snapshot_path"] = str(path)
+        result["snapshot_created"] = created
+        if arguments.reference and not Path(arguments.reference_file).exists():
+            write_reference(document, arguments.reference_file,
+                            reason="initial reference snapshot")
+            result["reference_created"] = True
+    else:
+        existing = json.loads(snapshot_path.read_text(encoding="utf-8"))
+        result["snapshot_id"] = existing.get("snapshot_id")
+        result["snapshot_path"] = str(snapshot_path)
+        result["snapshot_created"] = False
+    if arguments.reference and not Path(arguments.reference_file).exists():
+        existing = json.loads(snapshot_path.read_text(encoding="utf-8"))
+        write_reference(existing, arguments.reference_file,
+                        reason="initial reference snapshot")
+        result["reference_created"] = True
+    _json(result)
+    return int(result.get("exit_code", 0))
+
+
+def command_snapshot(arguments):
+    from .snapshots import REFERENCE_FILE, SNAPSHOT_DIR, load_reference, set_reference
+    if arguments.action == "set-reference":
+        reference = set_reference(
+            arguments.release_id, snapshot_dir=arguments.snapshot_dir,
+            path=arguments.reference_file, reason=arguments.reason)
+        _json(reference)
+        return 0
+    reference = load_reference(arguments.reference_file)
+    snapshot_path = Path(arguments.snapshot_dir) / (reference["release_id"] + ".json")
+    document = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    _json({"reference": reference, "snapshot": document})
+    return 0
+
+
 def command_catalog(arguments):
     catalog = load_catalog(arguments.catalog)
     _json({"tasks": len(catalog),
@@ -284,6 +351,34 @@ def _parser():
     catalog = commands.add_parser("catalog", help="show the captured task catalog")
     catalog.add_argument("--catalog", type=Path, default=Path("catalog/tasks.jsonl"))
     catalog.set_defaults(handler=command_catalog)
+
+    from .leaderboard import register as register_leaderboard
+    register_leaderboard(commands)
+
+    harbor = commands.add_parser("harbor-publish",
+                                 help="publish the active release as a native Harbor Hub dataset")
+    harbor.add_argument("--config", type=Path, default=Path("config/capture.toml"))
+    harbor.add_argument("--catalog", type=Path, default=Path("catalog/tasks.jsonl"))
+    harbor.add_argument("--release", type=Path, default=Path("catalog/release.json"))
+    harbor.add_argument("--build-dir", type=Path, default=Path("dist/harbor"))
+    harbor.add_argument("--package-cache", type=Path, default=None)
+    harbor.add_argument("--state", type=Path, default=Path("catalog/harbor-publication.json"))
+    harbor.add_argument("--snapshot-dir", type=Path, default=Path("catalog/snapshots"))
+    harbor.add_argument("--reference-file", type=Path, default=Path("catalog/reference-snapshot.json"))
+    harbor.add_argument("--no-reference", dest="reference", action="store_false", default=True)
+    harbor.add_argument("--dry-run", action="store_true")
+    harbor.add_argument("--force", action="store_true")
+    harbor.add_argument("--allow-missing-credentials", action="store_true")
+    harbor.set_defaults(handler=command_harbor_publish)
+
+    snapshot = commands.add_parser("snapshot", help="inspect or set the reference snapshot")
+    snapshot.add_argument("action", choices=("show", "set-reference"))
+    snapshot.add_argument("release_id", nargs="?", default=None)
+    snapshot.add_argument("--snapshot-dir", type=Path, default=Path("catalog/snapshots"))
+    snapshot.add_argument("--reference-file", type=Path, default=Path("catalog/reference-snapshot.json"))
+    snapshot.add_argument("--reason", default="manual reference")
+    snapshot.set_defaults(handler=command_snapshot)
+
     return parser
 
 

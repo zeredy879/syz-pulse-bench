@@ -1,0 +1,112 @@
+{
+ "created_at": "2026-12-10T13:09:06Z",
+ "dataset_content_hash": "938055c444d18c1b608d825125a7a120d8ef39ea31960a05fed0cbc479c36681",
+ "dataset_name": "zeredy879/syz-pulse-bench",
+ "harbor": {
+  "dataset": "zeredy879/syz-pulse-bench",
+  "published_at": null,
+  "revision": null,
+  "status": "pending",
+  "tags": [
+   "latest",
+   "6b88c902acf25101"
+  ]
+ },
+ "release_id": "6b88c902acf25101",
+ "schema_version": "1.0",
+ "snapshot_id": "spb-6b88c902acf25101",
+ "task_count": 5,
+ "tasks": [
+  {
+   "artifacts": {
+    "assets": {
+     "disk": "62bbe03ca4d8ae2e20deb637b3fdcef7f1ff5609908f49be085a743769f7c812",
+     "kernel": "90053ef053318f9b9168c0bc5f86a00bbbe3049b25f730295d8d3350f139645f",
+     "vmlinux": "1d88026e438aef6146f15263991415a8ec60f1bfb041ad89189cd77a479b2d60"
+    },
+    "texts": {
+     "config": "83eacd59aa6b684a6b374b5b86ee1c520218f37750d985c42e79701caae8f703",
+     "report": "4ec6b3442d7dd3dbcc203e706e654c997f21a603328acd08ff31e260f3ec0c05",
+     "repro": "623840f94f98c66b31a3ea3f76b2115eddbcf69b0c2b754ccc508b477c18747a"
+    }
+   },
+   "harbor_digest": "46d8167d3cd8f216a56b9fcd8f768ab6cd2615a71c98bf165584a4d8d6e0f242",
+   "harbor_name": "zeredy879/spb-14f3492e1db7",
+   "package_sha256": "88298a738144967d1be9a2759d1b54cb43fe4ead643d9708c214bf2067477ff9",
+   "task_id": "spb-14f3492e1db7"
+  },
+  {
+   "artifacts": {
+    "assets": {
+     "disk": "4f2ea85a36080bc4c4991c5f865587c798cc7e69eac72983b76a9b4d3d3fd17d",
+     "kernel": "a938a89c47f84b8f71708b24ca8502b2a5af65c1ebacee1d8f0a8454a0d6ce54",
+     "vmlinux": "302967d2fc29b3f44014d0904169e42f942f2bf9bcd7b8dde210a935d67fbb15"
+    },
+    "texts": {
+     "config": "4d126aa859269d7d114c65bfe754544e6905365f76953c3f289b234caaee7512",
+     "report": "dd7c397cb4cfdb9261a6f21f1c20bfd20f7dad446ad8322856327cbc5fc77c5c",
+     "repro": "5ecab21958570d9db958d7140ba9d412762411039454d3ecc071edfac806e3e7"
+    }
+   },
+   "harbor_digest": "2e47cc6199489059b0ce3f1af29801b0b19ad5a58576240b6cee870ed29b011f",
+   "harbor_name": "zeredy879/spb-3b8f7d14ad60",
+   "package_sha256": "3f9bafadf0598dab678fb96cb902b7536e8984a2ec2b356a1ffd65beefbc622d",
+   "task_id": "spb-3b8f7d14ad60"
+  },
+  {
+   "artifacts": {
+    "assets": {
+     "disk": "2a5268d0ca20d850cb8d868ac8c292415c6f269e14815a26e84d2b4b5298fa4c",
+     "kernel": "5f71428381301a5eb39c2a4fee0120f875b10b5aad71714a6e6782723710e1eb",
+     "vmlinux": "4120252c6f7a22cce7e922aee5a1788d570bcfdeb36ef37bc3e07a47094b6638"
+    },
+    "texts": {
+     "config": "f9493e5c9bc516bdbee0d93bc55c903e47c7fadb6b90c6cfba509efac2582097",
+     "report": "19de74806e7b55747c3c02aff3f2f600b6fac7f4c70b70c97f33bfd5068bb37f",
+     "repro": "d365b74d810227899d2566247f81537139ed09a0f7df3e236654f4084108a68c"
+    }
+   },
+   "harbor_digest": "f7e13ffb9964d4c03fa0515f7e81d1cd17199eeb6e5bc57ad0242475ca854325",
+   "harbor_name": "zeredy879/spb-b49e9f52a146",
+   "package_sha256": "adcb8aaf8e67b129730d54cf6f7ef3c3ee08d3900d59d34e79b093d95436ae07",
+   "task_id": "spb-b49e9f52a146"
+  },
+  {
+   "artifacts": {
+    "assets": {
+     "disk": "7b7ece9f8b9ec44acf8ee82a37ffd75ac7439046d7d58f18e4614bdecd4038f9",
+     "kernel": "c31828eabeeb4d07bb8f8d99c9fffa28ace9ff197c9fb34ed12807abffa77858",
+     "vmlinux": "e6eb2d8d44c4bfc81519aea358cbc7faf0d3d61978ba4e56fff75099b6916a51"
+    },
+    "texts": {
+     "config": "7f1f1fe2a3da8548e0af96fd74e7d05f71ede1904ea6253502f6f016bb62b5e0",
+     "report": "ba5d3b768ae9a295fa09e41c0bee5e033f84c1df51daee417fbec832945375f4",
+     "repro": "a6070b9a79d80f7cfee3c4c79af0b7bbff9911d78a3abe422e8ae97456dffccc"
+    }
+   },
+   "harbor_digest": "3c69af3a2736ecf58a17604eb045ef4c1f81dc1a0df516a1ac4e2f1a3364504b",
+   "harbor_name": "zeredy879/spb-ca5377e2be2b",
+   "package_sha256": "6df3434dc726a9a375e8f7659446a0c0a3744ba5873a787bd19834ae8d9683f1",
+   "task_id": "spb-ca5377e2be2b"
+  },
+  {
+   "artifacts": {
+    "assets": {
+     "disk": "c6954d1758a18a050a569a14da47f27adc412cad2f17ef06b6deba008bf73b78",
+     "kernel": "336499fb93e47c4248672a89289949c198b6f5381ad94624f5b25f8c49dff2bb",
+     "vmlinux": "a94e90cfa0540152909fa1a0bc73c16d2f8294a77c5f2d203a5375b869e3aadf"
+    },
+    "texts": {
+     "config": "9c94a619450d3766c77c6a7aa185843e42481b0cb3d9cbd58117d0469fac895b",
+     "report": "5cf6d4280b6b31e774c2bfc5f4549f34f8f094fd056968d25b307fcfe84d5fa3",
+     "repro": "6cbd76c2ffd8c8775e6f9af0b6cecd03408d0ceb3df46f3cde7a3204fea47ae6"
+    }
+   },
+   "harbor_digest": "84f37b7bbf231435502f2ed8a8899f4eb1ce116213bb95a950fce1d567ea0150",
+   "harbor_name": "zeredy879/spb-ee9ccf2cfabf",
+   "package_sha256": "1a13cf1642910c9464bfa0425d3aea23c92475ac10a1fdedf0214e31b93e0f65",
+   "task_id": "spb-ee9ccf2cfabf"
+  }
+ ],
+ "verifier_revision": "89ff4ff6a3df7d1e13c577578058a47175f741ab15bd3f133e284f86e635b2fc"
+}

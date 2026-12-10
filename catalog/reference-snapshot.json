@@ -1,0 +1,11 @@
+{
+ "created_at": "2026-12-10T13:09:06Z",
+ "dataset_name": "zeredy879/syz-pulse-bench",
+ "harbor_dataset": "zeredy879/syz-pulse-bench",
+ "reason": "initial reference snapshot",
+ "release_id": "6b88c902acf25101",
+ "schema_version": "1.0",
+ "snapshot_id": "spb-6b88c902acf25101",
+ "snapshot_path": "catalog/snapshots/6b88c902acf25101.json",
+ "task_count": 5
+}

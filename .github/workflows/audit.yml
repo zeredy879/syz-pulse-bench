@@ -93,7 +93,7 @@ jobs:
             echo "## Audit"
             echo ""
             if [ -s "${RUNNER_TEMP}/audit-report.json" ]; then
-              python -c 'import json,sys; r=json.load(open(sys.argv[1], encoding="utf-8")); print("- ok: %s\n- catalog tasks: %s\n- released tasks: %s\n- findings: %d\n- warnings: %d" % (str(r.get("ok")).lower(), r.get("catalog_tasks", "unknown"), r.get("release_tasks", "unknown"), len(r.get("findings") or []), len(r.get("warnings") or [])))' "${RUNNER_TEMP}/audit-report.json"
+              python -c 'import json,sys; r=json.load(open(sys.argv[1], encoding="utf-8")); h=r.get("harbor") or {}; s=h.get("state") or {}; print("- ok: %s\n- catalog tasks: %s\n- released tasks: %s\n- Harbor status: %s\n- findings: %d\n- warnings: %d" % (str(r.get("ok")).lower(), r.get("catalog_tasks", "unknown"), r.get("release_tasks", "unknown"), s.get("status", "unknown"), len(r.get("findings") or []), len(r.get("warnings") or [])))' "${RUNNER_TEMP}/audit-report.json"
               echo ""
               echo '```json'
               head -n 120 "${RUNNER_TEMP}/audit-report.json"

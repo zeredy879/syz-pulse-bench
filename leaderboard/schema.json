@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zeredy879/syz-pulse-bench/blob/main/leaderboard/schema.json",
+  "title": "Syz Pulse Bench community leaderboard submission",
+  "description": "One community-run evaluation of an immutable Syz Pulse Bench reference snapshot. The filename must be <submission_id>.json. A submission is a claim plus links to published evidence; it is never executed, and its trust level is assigned by review, not by this document.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "submission_id",
+    "submitted_at",
+    "submitter",
+    "agent",
+    "model",
+    "dataset",
+    "evaluation",
+    "evidence",
+    "protocol"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "submission_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$",
+      "description": "Lowercase slug; must equal the submission filename stem."
+    },
+    "submitted_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with a timezone offset, e.g. 2026-12-10T12:00:00Z."
+    },
+    "submitter": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "GitHub handle or name of the person opening the pull request."
+    },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "name", "version"],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "revision", "task_count"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Hugging Face dataset name recorded by the snapshot, e.g. zeredy879/syz-pulse-bench."
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^(?:spb-)?[0-9a-f]{16}$",
+          "description": "Immutable snapshot release id (or spb-<release_id>); resolved against catalog/snapshots/."
+        },
+        "task_count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "trials_per_task",
+        "timeout_seconds",
+        "token_budget",
+        "network_access",
+        "tasks_solved",
+        "tasks_total",
+        "pass_at_1",
+        "total_cost_usd",
+        "task_results"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "string",
+          "pattern": "^1(?:\\.[0-9]+)?$",
+          "description": "Evaluation protocol version; the leaderboard displays protocol v1 runs."
+        },
+        "trials_per_task": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "token_budget": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "Per-task token budget if one was enforced; null when no budget was set."
+        },
+        "network_access": {
+          "const": "no-network",
+          "description": "Rollout and verifier run without network access."
+        },
+        "tasks_solved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tasks_total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pass_at_1": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Must equal tasks_solved / tasks_total rounded to six decimals."
+        },
+        "total_cost_usd": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Inference cost in USD if the submitter can account for it; null when unknown."
+        },
+        "task_results": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["task_id", "reward"],
+            "properties": {
+              "task_id": {
+                "type": "string",
+                "pattern": "^spb-[a-z0-9][a-z0-9-]{0,63}$"
+              },
+              "reward": {
+                "type": "integer",
+                "enum": [0, 1]
+              }
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rollout_artifact_url",
+        "result_artifact_url",
+        "evaluation_report_url"
+      ],
+      "properties": {
+        "rollout_artifact_url": {
+          "type": "string",
+          "pattern": "^https://[^\\s]+$",
+          "description": "Public container/log archive containing the full rollout."
+        },
+        "result_artifact_url": {
+          "type": "string",
+          "pattern": "^https://[^\\s]+$",
+          "description": "Public job result JSON with per-trial rewards and verifier output."
+        },
+        "evaluation_report_url": {
+          "type": "string",
+          "pattern": "^https://[^\\s]+$",
+          "description": "Human-readable report: how the run was performed and what it found."
+        }
+      }
+    },
+    "protocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tools", "retries", "environment", "notes"],
+      "properties": {
+        "tools": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": "Agent harness and helper tools with versions, as strings."
+        },
+        "retries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Extra attempts caused by infrastructure failures; valid verifier outcomes are never retried."
+        },
+        "environment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Where the run executed: host, container runtime, CPU, memory, accelerator."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Anything else a reviewer needs to interpret the row. May be empty."
+        }
+      }
+    }
+  }
+}

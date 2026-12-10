@@ -33,7 +33,9 @@ def _load_release(path):
     return document
 
 
-def _bench_readme(tasks, retired, release_id):
+def _bench_readme(tasks, retired, release_id, config):
+    dataset = config.harbor.dataset
+    hub_url = f"https://hub.harborframework.com/datasets/{dataset}"
     lines = [
         "---",
         "license: mit",
@@ -61,6 +63,10 @@ def _bench_readme(tasks, retired, release_id):
         "recorded crash signature. Reward is 1 or 0, with no static grader and no",
         "LLM judge.",
         "",
+        f"- Harbor Hub dataset: [{dataset}]({hub_url})",
+        "- [GitHub repository](https://github.com/zeredy879/syz-pulse-bench)",
+        "- [Community leaderboard](https://github.com/zeredy879/syz-pulse-bench#community-leaderboard)",
+        "",
         "## What is in this dataset",
         "",
         "| Path | Contents |",
@@ -72,11 +78,20 @@ def _bench_readme(tasks, retired, release_id):
         "This repository does not store kernel, disk, vmlinux or oracle bytes.",
         "Those are in the companion artifacts dataset.",
         "",
-        "## Evaluate",
+        "## Run",
+        "",
+        "The primary distribution is the Harbor Hub dataset. Run the named snapshot",
+        "or the rolling latest release:",
         "",
         "```bash",
-        "# Pick a package path from release.json, then:",
-        "hf download zeredy879/syz-pulse-bench \\",
+        f"harbor run -d {dataset}@{release_id} --agent <agent> --model <model>",
+        f"harbor run -d {dataset}@latest --agent <agent> --model <model>",
+        "```",
+        "",
+        "If you consume the Hugging Face package directly:",
+        "",
+        "```bash",
+        f"hf download {config.storage.bench_repo} \\",
         '  "tasks/<package>.tar.gz" --repo-type dataset --local-dir pkgs',
         "",
         "mkdir -p task",
@@ -87,18 +102,13 @@ def _bench_readme(tasks, retired, release_id):
         "",
         "The image build downloads the kernel and disk from the artifacts dataset",
         "and verifies their hashes. The agent and verifier containers run offline.",
-        "For a fully offline task, use `spb export` from the GitHub repository.",
         "",
-        "## Current release",
+        "## Snapshot",
         "",
-        f"Release `{release_id}` with **{len(tasks)} active task(s)**. Retired tasks: {len(retired)}.",
-        "",
-        "| Task | Package |",
-        "| --- | --- |",
-    ]
-    for task_id in sorted(tasks):
-        lines.append(f"| `{task_id}` | `{tasks[task_id]['package']}` |")
-    lines.extend([
+        f"Release `{release_id}` is the immutable snapshot id used by the community",
+        "leaderboard. The `latest` tag follows the active release; the release id tag",
+        "does not move. Retired tasks stay archived and remain available in historical",
+        "snapshots.",
         "",
         "## Task contract",
         "",
@@ -109,10 +119,12 @@ def _bench_readme(tasks, retired, release_id):
         "",
         "## Links",
         "",
+        f"- [Harbor Hub dataset]({hub_url})",
         "- [GitHub repository](https://github.com/zeredy879/syz-pulse-bench)",
         "- [Artifacts dataset](https://huggingface.co/datasets/zeredy879/syz-pulse-bench-artifacts)",
         "- [Workflow](https://github.com/zeredy879/syz-pulse-bench/blob/main/docs/WORKFLOW.md)",
         "- [Harbor task format](https://github.com/zeredy879/syz-pulse-bench/blob/main/docs/HARBOR.md)",
+        "- [Evaluation protocol](https://github.com/zeredy879/syz-pulse-bench/blob/main/leaderboard/protocol.md)",
         "",
         "## License",
         "",
@@ -120,7 +132,7 @@ def _bench_readme(tasks, retired, release_id):
         "Kernel code and kernel images remain GPL-2.0-or-later; syzbot reports and",
         "disk images retain their upstream terms.",
         "",
-    ])
+    ]
     return "\n".join(lines)
 
 def _load_retired(path):
@@ -195,39 +207,49 @@ def release(config, *, catalog_path="catalog/tasks.jsonl",
             target = Path(package_cache) / package_name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(tarball)
-    release_document = {
+    content = {
         "schema_version": "1.0",
-        "created_at": utc(dt.datetime.now(dt.timezone.utc).isoformat()),
         "artifact_repo": artifact_repo,
+        "harbor": {
+            "namespace": config.harbor.namespace,
+            "dataset": config.harbor.dataset,
+            "public": config.harbor.public,
+        },
         "tasks": tasks,
         "retired": retired,
     }
-    release_id = sha256_hex(canonical_text(release_document))[:16]
-    release_document["release_id"] = release_id
+    release_id = sha256_hex(canonical_text(content))[:16]
+    previous_id = previous.get("release_id")
+    changed = previous_id != release_id
+    created_at = (previous.get("created_at")
+                  if not changed and previous.get("created_at")
+                  else utc(dt.datetime.now(dt.timezone.utc).isoformat()))
+    release_document = dict(content, release_id=release_id, created_at=created_at)
     manifest_bytes = (json.dumps(release_document, sort_keys=True, indent=1)
                       + "\n").encode("utf-8")
-    catalog_bytes = Path(catalog_path).read_bytes()
-    readme = _bench_readme(tasks, retired, release_id).encode("utf-8")
-    files["release.json"] = manifest_bytes
-    files["catalog.jsonl"] = catalog_bytes
-    files["README.md"] = readme
-    if not dry_run and upload and files:
-        revision = hfstore.upload_tree(
-            bench_repo, files, token=token,
-            commit_message=f"release {release_id}: {len(built)} package(s)",
-            private=False)
-    else:
-        revision = None
-    if not dry_run:
+    revision = None
+    if changed and not dry_run:
+        catalog_bytes = Path(catalog_path).read_bytes()
+        readme = _bench_readme(tasks, retired, release_id, config).encode("utf-8")
+        files["release.json"] = manifest_bytes
+        files["catalog.jsonl"] = catalog_bytes
+        files["README.md"] = readme
+        if upload:
+            revision = hfstore.upload_tree(
+                bench_repo, files, token=token,
+                commit_message=f"release {release_id}: {len(built)} package(s)",
+                private=False)
         Path(release_path).parent.mkdir(parents=True, exist_ok=True)
         Path(release_path).write_text(
             json.dumps(release_document, sort_keys=True, indent=1) + "\n",
             encoding="utf-8")
     return {
         "release_id": release_id,
+        "changed": changed,
+        "previous_release_id": previous_id,
         "active_tasks": len(tasks),
         "built": built,
-        "uploaded_files": len(files),
+        "uploaded_files": len(files) if changed else 0,
         "bench_revision": revision,
         "release_path": str(release_path),
     }

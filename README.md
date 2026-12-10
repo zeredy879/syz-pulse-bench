@@ -6,138 +6,218 @@
   <img src="assets/banner-light.svg" alt="Syz Pulse Bench: real syzbot crashes, exact archived kernel builds, one binary reward" width="860">
 </picture>
 
-**A runtime-only benchmark for reproducing real Linux kernel crashes.**
+**A living benchmark for AI agents to reproduce real Linux kernel crashes.**
 
-[Bench dataset](https://huggingface.co/datasets/zeredy879/syz-pulse-bench) ·
-[Artifacts archive](https://huggingface.co/datasets/zeredy879/syz-pulse-bench-artifacts) ·
-[Workflow](docs/WORKFLOW.md) ·
-[Harbor tasks](docs/HARBOR.md) ·
-[Actions](https://github.com/zeredy879/syz-pulse-bench/actions)
+**Living. Reproducible. Runtime-verified.**
+
+[GitHub](https://github.com/zeredy879/syz-pulse-bench) ·
+[Hugging Face packages](https://huggingface.co/datasets/zeredy879/syz-pulse-bench) ·
+[Hugging Face artifacts](https://huggingface.co/datasets/zeredy879/syz-pulse-bench-artifacts) ·
+[Harbor Hub](https://hub.harborframework.com/datasets/zeredy879/syz-pulse-bench) ·
+[Community leaderboard](leaderboard/README.md)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/zeredy879/syz-pulse-bench/ci.yml?branch=main&label=CI)](https://github.com/zeredy879/syz-pulse-bench/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-dataset-yellow)](https://huggingface.co/datasets/zeredy879/syz-pulse-bench)
+[![Harbor](https://img.shields.io/badge/Harbor-Hub-black)](https://hub.harborframework.com/)
 
 </div>
 
-Syz Pulse Bench is a runtime benchmark for Linux kernel crash reproduction. Each
-task starts from a real syzbot report with a C reproducer and ships the exact
+Syz Pulse Bench turns real syzbot reports into runtime reproduction tasks. Each
+task includes a sanitized crash report, the kernel config and the exact
 prebuilt kernel and disk image that produced the crash. The agent writes one C
-PoC at `/app/poc.c`. The verifier boots the archived build under QEMU and checks
-for the recorded crash signature.
+PoC at `/app/poc.c`; the verifier boots that archived build under QEMU and
+checks for the recorded crash signature.
 
-The reward is binary. There is no patch to write, no static-analysis score, no
-LLM judge and no reference answer in the public task.
+A task is solved only when the target crash appears. There is no patch to
+write, no static-analysis score, no LLM judge and no reference answer in the
+public task.
 
-## At a glance
+## Quick Start
 
-| | |
-| --- | --- |
-| Task source | syzbot reports with a C reproducer and live build assets |
-| Input | crash report, kernel config, exact kernel and disk build, offline sandbox |
-| Deliverable | one C file, `/app/poc.c` |
-| Verifier | QEMU boot of the archived build; target signature after a serial marker |
-| Reward | `1` when the target crash is reproduced, `0` otherwise; verifier errors are reported separately |
-| Distribution | Harbor task packages on Hugging Face; raw builds in a companion artifacts dataset |
-| Corpus | living: capture appends tasks, the release manifest selects the active set |
-
-The release manifest is the source of truth for the active set. The current seed
-corpus is small, and it grows as the scheduled capture finds new usable crashes.
-
-## Evaluate
-
-Released packages are generic Harbor tasks. Download and run one directly:
+The primary distribution is a pinned Harbor Hub snapshot. A single-task smoke
+test is the cheapest way to start:
 
 ```bash
-# 1. get a package listed in release.json
+# install the pinned Harbor CLI
+python3 -m pip install 'harbor==0.28.0'
+
+# one task from the designated reference snapshot
+harbor run -d zeredy879/syz-pulse-bench@<snapshot-id> \
+  -i zeredy879/<task-id> \
+  --agent <agent> --model <model>
+```
+
+Run the full snapshot by omitting `-i`. The rolling `latest` tag is useful for
+exploration; leaderboard results must use an immutable release id.
+
+Harbor Hub publication is automated by the release workflow. The Hub link
+becomes live after the one-time `HARBOR_API_KEY` setup described in
+[docs/OPERATIONS.md](docs/OPERATIONS.md). The same tasks are available as
+Hugging Face packages:
+
+```bash
 hf download zeredy879/syz-pulse-bench "tasks/<package>.tar.gz" \
   --repo-type dataset --local-dir pkgs
 
-# 2. unpack and lint it
 mkdir -p task
-tar -xzf "pkgs/tasks/<package>.tar.gz" -C task
+tar -xzf pkgs/tasks/<package>.tar.gz -C task
 harbor lint task
-
-# 3. run an agent
 harbor run --path task --agent <agent> --model <model>
 ```
 
-The image build downloads the archived kernel and disk from the artifacts
-dataset and verifies their hashes. The agent and verifier containers themselves
-run with `network_mode = "no-network"`.
+The package references the archived kernel and disk by content hash. Image
+build downloads them from the artifacts dataset and verifies SHA-256. The agent
+and verifier containers run offline.
 
-To build a fully offline task, export it from this repository:
+## Community Leaderboard
 
-```bash
-git clone https://github.com/zeredy879/syz-pulse-bench.git
-cd syz-pulse-bench
-python3 -m pip install .
+<!-- BEGIN LEADERBOARD -->
+Community-run results for the reference snapshot `spb-6b88c902acf25101` (5 tasks). Each row is a reviewed pull request with published evidence; a score is self-reported unless the Trust column records validation.
 
-python -m spb export --task <task-id> --out exported/<task-id>
-harbor lint exported/<task-id>
-```
+| Agent | Model | Pass@1 | Solved/Total | Cost | Snapshot/Tag | Trust | Report |
+| --- | --- | ---: | ---: | ---: | --- | --- | --- |
+| — | — | — | — | — | — | — | — |
 
-`spb export` embeds the exact kernel and disk bytes in both the agent and
-verifier images. Public packages do not include a solution, so the `oracle`
-agent is intentionally unavailable.
+No community submissions target this snapshot yet. The list is intentionally community-run: entries appear only when a reviewed pull request adds a published evaluation report and reproducible evidence, so the placeholder is expected rather than an unpopulated pipeline. See [the submission guide](leaderboard/README.md) to add a run.
 
-## What a task contains
+Rules and protocol: [leaderboard/README.md](leaderboard/README.md), [protocol v1](leaderboard/protocol.md).
+<!-- END LEADERBOARD -->
 
-```text
-/app
-├── README.txt              environment inventory
-├── crash_report.txt        sanitized syzbot report
-├── kernel_config.txt       config of the failing build
-├── assets/<sha256>         exact kernel and boot disk
-├── run_poc.py              boots the build locally for debugging
-└── poc.c                   the deliverable
-```
+Evaluation is decentralized. The project does not run paid model rollouts or
+host a central evaluation service. Results are submitted through GitHub pull
+requests with an immutable dataset revision, evaluation configuration and
+result evidence. See [leaderboard/README.md](leaderboard/README.md) for the
+submission format, [leaderboard/protocol.md](leaderboard/protocol.md) for the
+evaluation protocol and [docs/LEADERBOARD.md](docs/LEADERBOARD.md) for
+validation and trust levels.
 
-The verifier runs a separate offline container built from `tests/`:
+## Benchmark Methodology
 
-1. compile `/app/poc.c`; a missing or uncompilable file scores `0`;
-2. check the archived kernel and disk against their recorded size and SHA-256;
-3. boot the exact pair under QEMU;
-4. print `SPB-POC-RUN` on the serial console and run the PoC as root;
-5. require the target tokens from `fixtures.json` after the marker; write `1` or
-   `0` to `/logs/verifier/reward.txt`.
+Capture watches the open and fixed syzbot feeds. A candidate becomes a task only
+when all of these hold:
 
-The score file also records whether the kernel booted and whether the marker was
-seen. A boot or infrastructure failure exits as a verifier error instead of
-silently becoming a benchmark zero.
+- there is a C reproducer, not only a syz reproducer;
+- the crash was recorded on x86_64;
+- the crash report and kernel config are available;
+- the exact kernel and disk assets for the crashing build are still live;
+- the crash class yields a deterministic target signature;
+- the signature is not already represented in the catalog.
 
-## How tasks get here
+Capture downloads the kernel, disk and optional vmlinux/mount images, verifies
+the syzbot size and MD5 headers, stores the bytes by SHA-256 in the artifacts
+dataset, and appends one immutable record to `catalog/tasks.jsonl`. Nothing in
+a task is fetched from syzbot after capture.
+
+The corpus is living: capture keeps appending. A release manifest selects the
+active set. Immutable snapshots preserve the exact task membership used by the
+leaderboard even after tasks are retired from the rolling collection.
+
+## Dataset and Task Lifecycle
 
 ```text
 syzbot feeds
-  → C reproducer + x86_64 + report/config + matched kernel/disk
-  → priority screen and duplicate check
-  → download and verify kernel, disk, vmlinux, mount, report, config, repro
-  → SHA-256 archive in the artifacts dataset
-  → append one immutable catalog record
+  → hard gates and priority screen
+  → download and verify exact assets
+  → SHA-256 archive
+  → append catalog record
+
+catalog + archive
+  → generic Harbor task package
+  → Hugging Face bench + artifacts
+  → Harbor Hub dataset snapshot
+  → GitHub release manifest + snapshot record
 ```
+
+The lightweight task package contains `task.toml`, `instruction.md`, the agent
+environment and the generic verifier. It contains no kernel, disk, vmlinux or
+reference solution. Public packages reference the artifacts dataset; the
+original syzbot C reproducer stays in the evaluation-only artifacts archive.
 
 ```text
-catalog + archived materials
-  → generic Harbor package
-  → bench dataset + release manifest
+/app
+├── README.txt
+├── crash_report.txt
+├── kernel_config.txt
+├── assets/<sha256>       exact kernel and boot disk
+├── run_poc.py            local QEMU helper
+└── poc.c                 deliverable
 ```
 
-Capture runs every six hours, release daily and audit weekly through GitHub
-Actions. Hugging Face stores the bytes. See
-[docs/WORKFLOW.md](docs/WORKFLOW.md) for the full lifecycle and
-[docs/HARBOR.md](docs/HARBOR.md) for the package contract.
+The verifier compiles `/app/poc.c`, boots the archived pair under QEMU, prints
+`SPB-POC-RUN`, runs the PoC as root, and requires the target tokens after the
+marker. A successful reproduction writes reward `1`; a wrong or missing PoC
+writes `0`; a boot or asset failure is a verifier error, not a zero.
 
-## Repository
+## Evaluation Protocol
+
+The standard protocol is Pass@1: one independent trial per task on a named
+immutable snapshot. The minimum report records:
+
+- snapshot release id and task count;
+- agent name and version;
+- model provider, name and version;
+- trials per task, timeout and token/cost budget;
+- network policy;
+- execution environment;
+- verifier revision;
+- per-task rewards and the aggregated `tasks_solved / tasks_total`.
+
+`latest` results are exploratory. Leaderboard comparisons use the designated
+reference snapshot, and different snapshots are never mixed in one ranking.
+Full protocol and submission rules: [leaderboard/protocol.md](leaderboard/protocol.md).
+
+## Architecture
+
+```text
+capture.yml  → syzbot, artifacts dataset, catalog
+release.yml  → Hugging Face packages, Harbor Hub snapshot, release state
+audit.yml    → catalog ↔ artifacts ↔ packages ↔ Harbor/snapshot consistency
+ci.yml       → offline unit and contract tests
+leaderboard.yml → submission validation and README leaderboard rendering
+```
+
+All automation runs on GitHub Actions. Hugging Face stores durable binary
+assets. Harbor Hub distributes the native dataset. There is no dedicated
+service, database or always-running worker.
+
+Repository layout:
 
 | Path | Contents |
 | --- | --- |
-| [`spb/`](spb/) | capture, release, export and audit CLI |
+| [`spb/`](spb/) | capture, release, export, audit, Harbor publication and leaderboard CLI |
 | [`templates/`](templates/) | Harbor task templates and the generic QEMU verifier |
-| [`config/capture.toml`](config/capture.toml) | capture gates, caps and timeouts |
-| [`catalog/`](catalog/) | append-only task and screening logs, plus the release manifest |
-| [`docs/`](docs/) | workflow, Harbor and operations documentation |
-| [`assets/`](assets/) | light and dark brand assets used by this page |
+| [`config/capture.toml`](config/capture.toml) | capture gates, caps, timeouts and Harbor namespace |
+| [`catalog/`](catalog/) | task/screen logs, release manifest, immutable snapshots and Harbor publication state |
+| [`leaderboard/`](leaderboard/) | schema, protocol, submissions, reports and generated ranking |
+| [`docs/`](docs/) | workflow, Harbor, leaderboard and operations documentation |
+
+## Reproducibility and Limitations
+
+- **Exact build, exact crash.** A task is tied to its archived kernel and disk.
+  There is no patch task or re-basing to a newer kernel.
+- **Capture is selective.** Hangs, deadlocks and bugs without a live C
+  reproducer or matched assets are skipped. The corpus grows in bursts.
+- **Contamination is not solved.** syzbot is public, so a model may have seen a
+  report or reproducer during training. Rollouts run offline and reports are
+  sanitized, but training data is not controlled.
+- **The verifier runs the PoC as root.** The target signature check and marker
+  prevent accidental credit, but a deliberately adversarial PoC can write to
+  the kernel console. The benchmark measures reproduction, not a hardened
+  sandbox escape contest.
+- **Mount images are archived but not yet used by the generic verifier.** Tasks
+  whose reproducer depends on a mount image may not be solvable until that path
+  is implemented.
+- **Hosted Harbor execution is not validated.** Self-hosted x86_64 Docker with
+  QEMU TCG is the supported configuration. Registry publication and hosted
+  execution are separate concerns.
+
+## Contributing and Result Submission
+
+Task improvements, verifier fixes and documentation corrections are welcome as
+pull requests. Leaderboard submissions must include reproducible evaluation
+metadata and evidence; see [leaderboard/README.md](leaderboard/README.md). Do
+not submit fabricated scores, hidden human intervention, oracle lookup or
+task-specific hardcoding.
 
 ## Citation
 
