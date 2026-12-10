@@ -249,3 +249,12 @@ task results and metric arithmetic without secrets or network. A main-branch
 push regenerates the README section deterministically and commits it if it
 changed. The workflow never runs submitted URLs or executes submitted code, and
 never calls a paid inference API.
+
+### Forced Harbor verification
+
+The Release workflow has a manual `republish_harbor` input. It forces the
+publication and read-back verification even when the local state is already
+`synced`; useful after a Harbor API incident or when validating a new pinned
+Harbor version. It is idempotent for identical content: existing task versions
+are skipped and the same dataset content does not need a new revision. Do not
+use it to move the `spb-<release>` tag.
