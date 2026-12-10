@@ -100,6 +100,11 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+    concurrency:
+      # Share the catalog write lock with capture and release so the generated
+      # README commit cannot race a release catalog append.
+      group: spb-catalog-write
+      cancel-in-progress: false
     env:
       PYTHONUNBUFFERED: '1'
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
