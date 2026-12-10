@@ -135,9 +135,9 @@ python -m spb export --task "$TASK_ID" --out exported/task
 python -m spb audit --verify-assets # catalog, archives and released packages
 ```
 
-- `capture` and `release` publish by default; add `--no-upload` for a local
-  build. `capture --dry-run` evaluates the feeds without committing catalog
-  changes or uploading.
+- `capture` and `release` publish by default. `--no-upload` runs the same
+  pipeline locally without touching Hugging Face (capture still appends the
+  local catalog); `capture --dry-run` is completely write-free.
 - `export` requires a task that is active in `catalog/release.json` — take
   `TASK_ID` from the `spb catalog` output — and needs build-time network access
   to fetch the archived blobs; `--artifact-cache` and `--package-cache` reuse a
