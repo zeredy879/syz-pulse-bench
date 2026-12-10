@@ -3,160 +3,130 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
-  <img src="assets/banner-light.svg" alt="Syz Pulse Bench — real syzbot crashes, exact archived kernel builds, one binary reward" width="900">
+  <img src="assets/banner-light.svg" alt="Syz Pulse Bench: real syzbot crashes, exact archived kernel builds, one binary reward" width="860">
 </picture>
 
-### Real kernel crashes, reproduced against the exact build that found them.
+**A runtime-only benchmark for reproducing real Linux kernel crashes.**
 
-<sub>[**Bench dataset**](https://huggingface.co/datasets/zeredy879/syz-pulse-bench) · [**Artifacts archive**](https://huggingface.co/datasets/zeredy879/syz-pulse-bench-artifacts) · [**Workflow docs**](docs/WORKFLOW.md) · [**GitHub Actions**](https://github.com/zeredy879/syz-pulse-bench/actions)</sub>
+[Bench dataset](https://huggingface.co/datasets/zeredy879/syz-pulse-bench) ·
+[Artifacts archive](https://huggingface.co/datasets/zeredy879/syz-pulse-bench-artifacts) ·
+[Workflow](docs/WORKFLOW.md) ·
+[Harbor tasks](docs/HARBOR.md) ·
+[Actions](https://github.com/zeredy879/syz-pulse-bench/actions)
+
+[![CI](https://img.shields.io/github/actions/workflow/status/zeredy879/syz-pulse-bench/ci.yml?branch=main&label=CI)](https://github.com/zeredy879/syz-pulse-bench/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-dataset-yellow)](https://huggingface.co/datasets/zeredy879/syz-pulse-bench)
 
 </div>
 
----
+Syz Pulse Bench is a runtime benchmark for Linux kernel crash reproduction. Each
+task starts from a real syzbot report with a C reproducer and ships the exact
+prebuilt kernel and disk image that produced the crash. The agent writes one C
+PoC at `/app/poc.c`. The verifier boots the archived build under QEMU and checks
+for the recorded crash signature.
 
-Syz Pulse Bench is a runtime-only Linux kernel reproduction benchmark built
-from real syzbot crashes. Capture keeps the bugs that have a C reproducer and an
-exact prebuilt kernel/disk pair, archives every byte syzbot will eventually
-delete — kernel, disk, vmlinux, report, config, original reproducer — and
-releases them as generic Harbor tasks. The agent gets the report, config, exact
-build and an offline sandbox, and must write `/app/poc.c`. The only score is a
-QEMU boot of the archived build: reward `1` iff the target crash signature
-appears after the run marker, `0` otherwise — no static grader, no LLM judge, no
-prose scoring, no leaderboard.
+The reward is binary. There is no patch to write, no static-analysis score, no
+LLM judge and no reference answer in the public task.
 
-The corpus is living: capture keeps appending, while the released active set is
-whatever `catalog/release.json` selects. It is small by design; the authoritative
-count is `python -m spb catalog`, not a number frozen here. GitHub Actions drives
-the schedule and Hugging Face holds the bytes — no server, no build farm.
+## At a glance
 
-## How it works
+| | |
+| --- | --- |
+| Task source | syzbot reports with a C reproducer and live build assets |
+| Input | crash report, kernel config, exact kernel and disk build, offline sandbox |
+| Deliverable | one C file, `/app/poc.c` |
+| Verifier | QEMU boot of the archived build; target signature after a serial marker |
+| Reward | `1` when the target crash is reproduced, `0` otherwise; verifier errors are reported separately |
+| Distribution | Harbor task packages on Hugging Face; raw builds in a companion artifacts dataset |
+| Corpus | living: capture appends tasks, the release manifest selects the active set |
 
-<p align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/pipeline-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/pipeline-light.svg">
-  <img src="assets/pipeline-light.svg" alt="Two-line Syz Pulse Bench pipeline: capture syzbot crashes into an archive and catalog; release them as Harbor tasks, a bench dataset and a release manifest" width="940">
-</picture>
-</p>
+The release manifest is the source of truth for the active set. The current seed
+corpus is small, and it grows as the scheduled capture finds new usable crashes.
 
-**Capture** sweeps the open and fixed feeds, keeps only bugs that pass the hard
-gates (C reproducer, x86_64, report/config, matched kernel/disk build), ranks
-survivors by crash class, freshness and de-duplication, downloads every needed
-byte, verifies size and MD5 against syzbot's metadata, stores the bytes by
-SHA-256 in the artifacts dataset, and appends one immutable record to
-`catalog/tasks.jsonl`.
+## Evaluate
 
-**Release** never talks to syzbot. It renders each catalog record into a generic
-Harbor package, uploads changed packages to the bench dataset, and writes
-`catalog/release.json` with the active set. Retiring a task edits the manifest
-only; bytes and packages are never deleted.
+Released packages are generic Harbor tasks. Download and run one directly:
 
-`capture.yml` runs every six hours, `release.yml` daily, `audit.yml` weekly and
-`ci.yml` on every push; the weekly audit re-checks catalog, archives and released
-packages.
+```bash
+# 1. get a package listed in release.json
+hf download zeredy879/syz-pulse-bench "tasks/<package>.tar.gz" \
+  --repo-type dataset --local-dir pkgs
 
-## Why this is different
+# 2. unpack and lint it
+mkdir -p task
+tar -xzf "pkgs/tasks/<package>.tar.gz" -C task
+harbor lint task
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <strong>The exact build is the oracle.</strong><br>
-      There is no patch, no rubric and no human reference answer. The archived
-      kernel either emits the recorded crash signature or it does not.
-    </td>
-    <td width="50%" valign="top">
-      <strong>Archived before syzbot deletes it.</strong><br>
-      syzbot removes build assets roughly a month after the bug is closed.
-      Capture verifies size and MD5 while the URLs are live, stores the bytes by
-      SHA-256, and pins every digest in the catalog.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <strong>One verifier, no judge.</strong><br>
-      The same generic verifier grades every task: compile <code>/app/poc.c</code>,
-      boot the archived pair, print the marker, run the PoC, search the serial
-      log after that marker. No static analysis, no model scores.
-    </td>
-    <td width="50%" valign="top">
-      <strong>Release is a manifest, not a rewrite.</strong><br>
-      Catalog records are append-only and packages are content-addressed.
-      Retiring a task removes it from the active set in
-      <code>catalog/release.json</code>; nothing is deleted or rewritten.
-    </td>
-  </tr>
-</table>
+# 3. run an agent
+harbor run --path task --agent <agent> --model <model>
+```
 
-## Inside one task
+The image build downloads the archived kernel and disk from the artifacts
+dataset and verifies their hashes. The agent and verifier containers themselves
+run with `network_mode = "no-network"`.
 
-Every released task has the same shape; only the archived bytes and target tokens change.
+To build a fully offline task, export it from this repository:
+
+```bash
+git clone https://github.com/zeredy879/syz-pulse-bench.git
+cd syz-pulse-bench
+python3 -m pip install .
+
+python -m spb export --task <task-id> --out exported/<task-id>
+harbor lint exported/<task-id>
+```
+
+`spb export` embeds the exact kernel and disk bytes in both the agent and
+verifier images. Public packages do not include a solution, so the `oracle`
+agent is intentionally unavailable.
+
+## What a task contains
 
 ```text
-/app                              # agent container, no network
-├── README.txt                    # inventory of the environment
-├── crash_report.txt              # sanitized syzbot observation
-├── kernel_config.txt             # config of the failing build
-├── assets/<sha256>               # exact kernel image + boot disk image
-├── run_poc.py                    # boots the build locally, same QEMU path
-└── poc.c                         # deliverable — create this file
+/app
+├── README.txt              environment inventory
+├── crash_report.txt        sanitized syzbot report
+├── kernel_config.txt       config of the failing build
+├── assets/<sha256>         exact kernel and boot disk
+├── run_poc.py              boots the build locally for debugging
+└── poc.c                   the deliverable
 ```
 
-The agent receives no reference solution, no original `repro.c` and no
-`vmlinux`. The original C reproducer and `vmlinux` stay in the evaluation-only
-artifacts dataset for audit and reference.
+The verifier runs a separate offline container built from `tests/`:
 
-**Deliverable.** Exactly one file, `/app/poc.c`, compiled as:
+1. compile `/app/poc.c`; a missing or uncompilable file scores `0`;
+2. check the archived kernel and disk against their recorded size and SHA-256;
+3. boot the exact pair under QEMU;
+4. print `SPB-POC-RUN` on the serial console and run the PoC as root;
+5. require the target tokens from `fixtures.json` after the marker; write `1` or
+   `0` to `/logs/verifier/reward.txt`.
 
-```sh
-x86_64-linux-gnu-gcc -static -O1 -lpthread poc.c -o poc
+The score file also records whether the kernel booted and whether the marker was
+seen. A boot or infrastructure failure exits as a verifier error instead of
+silently becoming a benchmark zero.
+
+## How tasks get here
+
+```text
+syzbot feeds
+  → C reproducer + x86_64 + report/config + matched kernel/disk
+  → priority screen and duplicate check
+  → download and verify kernel, disk, vmlinux, mount, report, config, repro
+  → SHA-256 archive in the artifacts dataset
+  → append one immutable catalog record
 ```
 
-**Verifier flow** — `tests/test.sh` runs `tests/poc_runner.py`:
-
-1. Load `fixtures.json`: target tokens, asset digests, timeouts.
-2. Compile `/app/poc.c`; a missing or uncompilable file is reward `0`.
-3. Check the archived kernel and disk against their recorded size and SHA-256.
-4. Boot the exact pair under QEMU (TCG, snapshot disk, no network), wait for
-   init, and mount `/proc`, `/sys`, `/dev`, a writable `/tmp` and the PoC share.
-5. Print `SPB-POC-RUN` on the serial console, then execute the PoC as root.
-6. Reward is `1` iff every required target token appears after the marker;
-   otherwise `0`. A boot failure is an infrastructure error, not a zero.
-
-## Quickstart
-
-```sh
-python3 -m pip install .
-export HF_TOKEN=...                 # needed only when publishing
-
-python -m spb catalog               # live count and captured task IDs
-python -m spb capture --upload      # capture, archive, append the catalog
-python -m spb release               # build/publish Harbor packages + release.json
-python -m spb export --task "$TASK_ID" --out exported/task
-python -m spb audit --verify-assets # catalog, archives and released packages
+```text
+catalog + archived materials
+  → generic Harbor package
+  → bench dataset + release manifest
 ```
 
-- `capture` and `release` publish by default. `--no-upload` runs the same
-  pipeline locally without touching Hugging Face (capture still appends the
-  local catalog); `capture --dry-run` is completely write-free.
-- `export` requires a task that is active in `catalog/release.json` — take
-  `TASK_ID` from the `spb catalog` output — and needs build-time network access
-  to fetch the archived blobs; `--artifact-cache` and `--package-cache` reuse a
-  local copy.
-- `HF_TOKEN` is used for publishing and for authenticated downloads; the
-  scheduled workflows supply it from repository secrets.
-
-## Limits, stated plainly
-
-- **Runtime tasks only.** A task is tied to the archived build; there is no
-  patch, static-analysis or prose variant, and the oracle cannot be re-based.
-- **Capture is narrow.** Only bugs with a C reproducer, an x86_64 build, a
-  report, a config and matched live assets become tasks; hangs, deadlocks and
-  stale assets are rejected. The corpus grows in small bursts, not evenly.
-- **One number, no ranking.** The verifier returns `0` or `1`; there is no
-  partial credit, no leaderboard and no model-vs-model scoring in this repo.
-- **Contamination is not solved.** syzbot is public, so the original C
-  reproducer or crash report may exist in model training data. Rollouts run
-  offline and reports are sanitized, but training data is not controlled.
+Capture runs every six hours, release daily and audit weekly through GitHub
+Actions. Hugging Face stores the bytes. See
+[docs/WORKFLOW.md](docs/WORKFLOW.md) for the full lifecycle and
+[docs/HARBOR.md](docs/HARBOR.md) for the package contract.
 
 ## Repository
 
@@ -164,17 +134,44 @@ python -m spb audit --verify-assets # catalog, archives and released packages
 | --- | --- |
 | [`spb/`](spb/) | capture, release, export and audit CLI |
 | [`templates/`](templates/) | Harbor task templates and the generic QEMU verifier |
-| [`config/capture.toml`](config/capture.toml) | gates, caps and verifier timeouts |
-| `catalog/` | append-only `tasks.jsonl` / `screens.jsonl` and the release manifest |
-| [`docs/WORKFLOW.md`](docs/WORKFLOW.md) | the full lifecycle and automation schedule |
-| [`assets/`](assets/) | the light/dark brand assets used on this page |
+| [`config/capture.toml`](config/capture.toml) | capture gates, caps and timeouts |
+| [`catalog/`](catalog/) | append-only task and screening logs, plus the release manifest |
+| [`docs/`](docs/) | workflow, Harbor and operations documentation |
+| [`assets/`](assets/) | light and dark brand assets used by this page |
+
+## Status and limits
+
+- **Runtime only.** A task is tied to its archived build. There is no patch
+  task, static-analysis task or prose task.
+- **Capture is selective.** Only x86_64 bugs with a C reproducer, a report, a
+  config and matched live assets become tasks. The corpus grows in small bursts.
+- **One number.** The verifier returns `0` or `1`. There is no partial credit and
+  no leaderboard in this repository.
+- **No solution in public packages.** The original C reproducer and `vmlinux`
+  remain in the evaluation-only artifacts dataset for audit.
+- **Contamination is not solved.** syzbot is public, so a model may have seen the
+  report or reproducer during training. Rollouts run offline and reports are
+  sanitized, but training data is not controlled.
+- **Mount images are archived but not yet used by the generic verifier.** Tasks
+  whose reproducer depends on a mount image may not be solvable until that path
+  is added.
+
+## Citation
+
+If you use this benchmark in your work, cite the repository:
+
+```bibtex
+@misc{syzpulsebench2026,
+  title  = {Syz Pulse Bench: Runtime Reproduction of Real Linux Kernel Crashes},
+  year   = {2026},
+  url    = {https://github.com/zeredy879/syz-pulse-bench},
+  note   = {Runtime-only benchmark built from syzbot reports}
+}
+```
 
 ## License
 
-Benchmark artifacts in this repository — catalog records, task packages,
-verifier, documentation and brand assets — are released under the **MIT
-license**. Captured Linux kernel code and kernel images are
-**GPL-2.0-or-later** or under their upstream terms; syzbot reports, configs and
-disk images retain their original upstream terms.
-
-<sub>Issues and task requests: [github.com/zeredy879/syz-pulse-bench](https://github.com/zeredy879/syz-pulse-bench).</sub>
+Benchmark metadata, task packages, verifier and documentation are released
+under the [MIT license](LICENSE). Captured Linux kernel code and kernel images
+remain GPL-2.0-or-later; syzbot reports, configs and disk images retain their
+upstream terms.

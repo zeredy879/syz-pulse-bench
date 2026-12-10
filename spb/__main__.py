@@ -32,26 +32,99 @@ def _source(config, cache_dir=None):
 
 
 def _artifact_readme(catalog):
+    total = sum(asset["size"] for record in catalog.values()
+                for asset in record["assets"].values())
     lines = [
-        "# Syz Pulse Bench build artifacts", "",
-        "This evaluation-only repository stores the exact kernel builds and",
-        "materials behind runtime PoC tasks. syzbot deletes its build assets",
-        "roughly 30 days after a fix, so capture archives them here by SHA-256.",
-        "", "| task | crash class | kernel commit | artifacts |", "| --- | --- | --- | --- |",
+        "---",
+        "license: other",
+        "license_name: mixed-upstream",
+        "license_link: https://github.com/zeredy879/syz-pulse-bench/blob/main/LICENSE",
+        "pretty_name: Syz Pulse Bench Artifacts",
+        "tags:",
+        "  - linux-kernel",
+        "  - security",
+        "  - syzbot",
+        "  - evaluation-only",
+        "size_categories:",
+        "  - n<1K",
+        "---",
+        "",
+        "# Syz Pulse Bench artifacts",
+        "",
+        "**Evaluation-only archive of the exact builds behind Syz Pulse Bench tasks.**",
+        "",
+        "syzbot removes downloadable build assets after a bug is fixed or marked",
+        "invalid, usually within about 30 days. This dataset keeps the kernel, disk,",
+        "vmlinux, filesystem image, crash report, kernel config and original C",
+        "reproducer for every captured task so the benchmark can still be audited",
+        "and re-run later.",
+        "",
+        "Do not use this dataset as a training corpus. It contains original crash",
+        "reports and reproducers, and its files are here for reproducibility and",
+        "verification, not as agent training data.",
+        "",
+        "## Contents",
+        "",
+        "| Path | Role |",
+        "| --- | --- |",
+        "| `assets/kernel/` | Exact `bzImage` build, content-addressed by the catalog |",
+        "| `assets/disk/` | Bootable syzbot disk image for the same build |",
+        "| `assets/vmlinux/` | Unstripped kernel object, archived for symbols and audit |",
+        "| `assets/mount/` | Filesystem image used by the reproducer when present |",
+        "| `materials/report/` | Sanitized crash report used by the task |",
+        "| `materials/config/` | Kernel config used by the task |",
+        "| `oracle/` | Original syzbot C reproducer, evaluation-only |",
+        "| `index.json` | Machine-readable catalog copy with source URLs, sizes, MD5 and SHA-256 |",
+        "",
+        f"Current catalog: **{len(catalog)} task(s)**, {total / 1e9:.2f} GB of archived binaries.",
+        "",
+        "## Tasks",
+        "",
+        "| Task | Crash class | Kernel commit | Archived roles | Oracle |",
+        "| --- | --- | --- | --- | --- |",
     ]
     for task_id, record in sorted(catalog.items()):
         roles = ", ".join(sorted(record["assets"]))
-        lines.append(f"| `{task_id}` | {record['crash_class']} | "
-                     f"`{record['kernel_commit'][:12]}` | {roles} |")
+        oracle = record["texts"]["repro"]["path"]
+        lines.append(
+            f"| `{task_id}` | {record['crash_class']} | "
+            f"`{record['kernel_commit'][:12]}` | {roles} | `{oracle}` |")
     lines.extend([
-        "", "Kernel images are GPL-2.0-or-later Linux kernel binaries; the disk",
-        "image is the syzbot test image published with the report. Original",
-        "source URLs, sizes and MD5 values are recorded in `index.json`.",
-        "This repository is marked evaluation-only.",
+        "",
+        "## Integrity and provenance",
+        "",
+        "- Every archived file is addressed by SHA-256 and recorded in `index.json`",
+        "  together with its original syzbot URL, MD5 and size.",
+        "- Capture verifies the syzbot headers before writing a catalog record.",
+        "- The weekly audit downloads and re-hashes archived files and released packages.",
+        "- Files are never rewritten. A retired task stays archived; only the bench",
+        "  release manifest changes.",
+        "",
+        "## Using these files",
+        "",
+        "Most users should consume the benchmark through the companion bench dataset",
+        "or `spb export`. To inspect or audit one build directly:",
+        "",
+        "```bash",
+        "hf download zeredy879/syz-pulse-bench-artifacts index.json \\",
+        "  --repo-type dataset --local-dir artifacts",
+        "```",
+        "",
+        "## Links",
+        "",
+        "- [Bench dataset](https://huggingface.co/datasets/zeredy879/syz-pulse-bench)",
+        "- [GitHub repository](https://github.com/zeredy879/syz-pulse-bench)",
+        "- [Workflow](https://github.com/zeredy879/syz-pulse-bench/blob/main/docs/WORKFLOW.md)",
+        "",
+        "## License",
+        "",
+        "The benchmark catalog and metadata are MIT licensed. Linux kernel code and",
+        "kernel images remain GPL-2.0-or-later. syzbot reports, configs, disk images",
+        "and C reproducers retain their upstream terms; this dataset does not",
+        "relicense them.",
         "",
     ])
     return ("\n".join(lines)).encode("utf-8")
-
 
 def command_capture(arguments):
     from .artifacts import ArtifactStore
