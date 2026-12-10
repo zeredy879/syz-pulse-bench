@@ -2,3 +2,20 @@
 {"inspected_at":"2026-12-10T08:56:42Z","issue":"extid:2a123f6269da57ffefaa","reason":"task spb-9f87a0b876f2","schema_version":"1.0","status":"captured","task_id":"spb-9f87a0b876f2"}
 {"inspected_at":"2026-12-10T08:56:42Z","issue":"extid:832ce9fa3face1b7d44d","reason":"task spb-b49e9f52a146","schema_version":"1.0","status":"captured","task_id":"spb-b49e9f52a146"}
 {"inspected_at":"2026-12-10T08:56:42Z","issue":"extid:092bbab7da235a02a03a","reason":"task spb-ca5377e2be2b","schema_version":"1.0","status":"captured","task_id":"spb-ca5377e2be2b"}
+{"inspected_at":"2026-12-10T09:24:28Z","issue":"extid:de52531662ebb8823b26","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-10T09:24:28Z","issue":"extid:b72767277f29b6407083","reason":"no matched kernel/disk assets","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-10T09:24:28Z","issue":"extid:706dff62c3dd6a366ff9","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-10T09:24:28Z","issue":"extid:40b06a86af225236fdb4","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-10T09:24:28Z","issue":"extid:565b1138cfbe549d4422","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-10T09:24:28Z","issue":"extid:35ebc808442df6420eae","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-10T09:24:28Z","issue":"extid:b106284c2a0b7bc80cf9","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-10T09:24:28Z","issue":"extid:e91dc13b1b37759b3d9f","reason":"task spb-3b8f7d14ad60","schema_version":"1.0","status":"captured","task_id":"spb-3b8f7d14ad60"}
+{"inspected_at":"2026-12-10T09:24:28Z","issue":"extid:e6382a2f53f5fc7453ac","reason":"no matched kernel/disk assets","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-10T09:24:28Z","issue":"extid:9265e754091c2d27ea29","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-10T09:24:28Z","issue":"extid:9c40ad7c6ed7165e46e8","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-10T09:24:28Z","issue":"extid:5c915dc5dd417b83b348","reason":"no deterministic target signature","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-10T09:24:28Z","issue":"extid:a5b220cacb0618384d5a","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-10T09:24:28Z","issue":"extid:11542ff1d167fdffa1fc","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-10T09:24:28Z","issue":"extid:f093afc4e90b1908abdc","reason":"no matched kernel/disk assets","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-10T09:24:28Z","issue":"extid:de553c19cb054f174a35","reason":"no matched kernel/disk assets","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-10T09:24:28Z","issue":"extid:bca09f5d8b843bbf7571","reason":"task spb-ee9ccf2cfabf","schema_version":"1.0","status":"captured","task_id":"spb-ee9ccf2cfabf"}
