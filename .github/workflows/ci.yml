@@ -1,0 +1,45 @@
+name: CI
+
+# Offline checks only: no secrets, no Hugging Face access, no publication.  Runs
+# on every push and pull request, including pull requests opened from forks.
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    name: Offline checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install the project
+        run: python -m pip install --disable-pip-version-check .
+      - name: Run the offline unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Byte-compile the package
+        run: python -m compileall -q spb
+      - name: Validate the committed catalog
+        # Prints a small summary; fails if a committed JSON Lines record is
+        # malformed or duplicated.
+        run: python -m spb catalog
+      - name: Cross-check the catalog and release manifest offline
+        # Read-only: no network, no credentials.  Fails if the manifest is
+        # malformed or references tasks that are not in the catalog.
+        run: python -m spb audit --no-remote

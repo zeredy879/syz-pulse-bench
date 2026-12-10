@@ -1,0 +1,147 @@
+name: Capture
+
+# Every six hours: read the syzbot feeds, archive the exact build assets of the
+# highest-priority C-reproducer crashes, upload them to the artifacts dataset and
+# append one immutable catalog record per accepted task.  The CLI uploads the
+# archive *before* it appends anything, so a committed catalog record always
+# points at bytes whose upload was acknowledged by the hub; a failed upload never
+# reaches the commit step.
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      max_tasks:
+        description: 'Maximum new runtime tasks to capture (blank = config/capture.toml)'
+        required: false
+        type: number
+      max_inspections:
+        description: 'Maximum syzbot issues to inspect (blank = config/capture.toml)'
+        required: false
+        type: number
+
+permissions: {}
+
+concurrency:
+  group: spb-capture
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    name: Capture and archive runtime tasks
+    # Scheduled runs only fire on the default branch of the canonical github.com
+    # repository.  A fork inherits these workflows but not the HF_TOKEN secret,
+    # so its runs stop at the credential check before touching anything.
+    if: github.server_url == 'https://github.com' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    # Rate-limited syzbot reads plus up to a few GB of asset downloads/uploads;
+    # a full batch is usually far below this cap.
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    # One writer at a time on the default branch: release.yml uses the same
+    # group so a catalog append and a release manifest commit cannot race.
+    concurrency:
+      group: spb-catalog-write
+      cancel-in-progress: false
+    env:
+      PYTHONUNBUFFERED: '1'
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      MAX_TASKS: ${{ inputs.max_tasks }}
+      MAX_INSPECTIONS: ${{ inputs.max_inspections }}
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install the project
+        run: python -m pip install --disable-pip-version-check .
+      - name: Check the hub token
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          # Fail before any syzbot traffic when the secret is missing, so a
+          # misconfigured repository (or a fork) never downloads assets it
+          # cannot archive.
+          if [ -z "${HF_TOKEN:-}" ]; then
+            echo "::error::HF_TOKEN is not configured; capture needs write access to the artifacts dataset."
+            exit 1
+          fi
+      - name: Capture and archive
+        id: capture
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          set -- --upload
+          # Blank dispatch inputs fall back to the limits in config/capture.toml.
+          if [ -n "${MAX_TASKS:-}" ]; then set -- "$@" --max-tasks "${MAX_TASKS}"; fi
+          if [ -n "${MAX_INSPECTIONS:-}" ]; then set -- "$@" --max-inspections "${MAX_INSPECTIONS}"; fi
+          python -m spb capture "$@" | tee "${RUNNER_TEMP}/capture-summary.json"
+      - name: Validate the appended catalog
+        run: |
+          set -euo pipefail
+          # A duplicate or malformed append must fail before anything is committed.
+          python -m spb catalog > /dev/null
+      - name: Upload the catalog recovery copy
+        # If the commit below cannot be pushed, the appended records survive in
+        # this artifact: download it from the failed run and commit them by hand.
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: spb-catalog
+          path: catalog
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Summarize the capture
+        if: always()
+        run: |
+          set -euo pipefail
+          {
+            echo "## Capture"
+            echo ""
+            if [ -s "${RUNNER_TEMP}/capture-summary.json" ]; then
+              python -c 'import json,sys; s=json.load(open(sys.argv[1], encoding="utf-8")); ids=s.get("task_ids") or []; skipped=s.get("skipped") or {}; print("- inspected: %d\n- captured: %d\n- task ids: %s\n- skipped: %s" % (s["inspected"], s["captured"], ", ".join("`%s`" % t for t in ids) or "none", ", ".join("`%s`=%d" % item for item in sorted(skipped.items())) or "none"))' "${RUNNER_TEMP}/capture-summary.json"
+            else
+              echo "- no summary was produced; the capture step failed before it finished"
+            fi
+            if [ -f catalog/tasks.jsonl ]; then
+              echo "- catalog records: $(wc -l < catalog/tasks.jsonl | tr -d ' ')"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Commit the catalog append
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Stage only catalog outputs; a run that captured nothing is a no-op.
+          if [ -d catalog ]; then git add -A -- catalog; fi
+          if git diff --cached --quiet; then
+            echo "::notice title=No catalog change::Nothing new was captured; this run is a no-op."
+            exit 0
+          fi
+          git commit -m "catalog: capture $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          # The checkout deliberately stores no credentials; install the job
+          # token only for the push, and retry a rejected push by rebasing the
+          # append onto the new tip (never force-push).
+          gh auth setup-git
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${DEFAULT_BRANCH}"; then
+              echo "Pushed the catalog append on attempt ${attempt}."
+              exit 0
+            fi
+            echo "::warning::Push rejected; rebasing onto origin/${DEFAULT_BRANCH} (attempt ${attempt}/3)."
+            git pull --rebase --autostash origin "${DEFAULT_BRANCH}"
+          done
+          echo "::error::Could not push the catalog append after three attempts; the append is preserved in the spb-catalog artifact."
+          exit 1

@@ -1,0 +1,168 @@
+name: Release
+
+# Daily: turn the committed catalog plus the archived materials into generic
+# Harbor task packages, upload changed packages and the release manifest to the
+# bench dataset, then commit the manifest.  Release never talks to syzbot; it
+# only reads the committed catalog and the artifacts dataset.
+
+on:
+  schedule:
+    - cron: '43 6 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Build packages and the manifest without uploading or committing'
+        required: false
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: spb-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish Harbor packages
+    # Scheduled runs only fire on the default branch of the canonical github.com
+    # repository; a fork inherits no HF_TOKEN secret.
+    if: github.server_url == 'https://github.com' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    # Rebuilds every active package from its archived materials; only changed
+    # packages are uploaded.  Time is mostly network bound and grows with the
+    # catalog; a full rebuild of a few hundred tasks still fits comfortably.
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    # Same write lock as capture.yml: both append commits to the default branch.
+    concurrency:
+      group: spb-catalog-write
+      cancel-in-progress: false
+    env:
+      PYTHONUNBUFFERED: '1'
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install the project
+        run: python -m pip install --disable-pip-version-check .
+      - name: Check the committed catalog
+        id: catalog
+        run: |
+          set -euo pipefail
+          # release() reads catalog/tasks.jsonl without a missing-file fallback;
+          # a fresh repository has nothing to release yet, so skip cleanly
+          # instead of failing the daily schedule before the first capture.
+          if [ -f catalog/tasks.jsonl ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Release skipped::catalog/tasks.jsonl is not committed yet; capture must record a task first."
+          fi
+      - name: Check the hub token
+        if: steps.catalog.outputs.ready == 'true'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${HF_TOKEN:-}" ]; then
+            echo "::error::HF_TOKEN is not configured; release reads the artifacts dataset and writes the bench dataset."
+            exit 1
+          fi
+      - name: Build and publish packages
+        id: publish
+        if: steps.catalog.outputs.ready == 'true'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          set --
+          if [ "${DRY_RUN:-false}" = "true" ]; then set -- --dry-run; fi
+          python -m spb release "$@" | tee "${RUNNER_TEMP}/release-summary.json"
+          # A non-dry run must have produced a new manifest; the checked-out
+          # manifest would otherwise be committed again as if it were fresh.
+          # release() stamps created_at, so a successful run always changes it.
+          if [ "${DRY_RUN:-false}" != "true" ]; then
+            if [ -z "$(git status --porcelain -- catalog/release.json)" ]; then
+              echo "::error::Release finished without writing a new catalog/release.json."
+              exit 1
+            fi
+          fi
+      - name: Upload the release recovery copy
+        # If the commit below cannot be pushed, the new manifest survives in this
+        # artifact: download it from the failed run and commit it by hand.
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: spb-release
+          path: |
+            catalog/release.json
+            ${{ runner.temp }}/release-summary.json
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Summarize the release
+        if: always()
+        run: |
+          set -euo pipefail
+          {
+            echo "## Release"
+            echo ""
+            if [ "${DRY_RUN:-false}" = "true" ]; then
+              echo "- mode: dry run (nothing was uploaded or committed)"
+              if [ -s "${RUNNER_TEMP}/release-summary.json" ]; then
+                echo '```json'
+                head -n 40 "${RUNNER_TEMP}/release-summary.json"
+                echo '```'
+              fi
+            elif [ -s catalog/release.json ]; then
+              python -c 'import json; m=json.load(open("catalog/release.json", encoding="utf-8")); print("- release id: `%s`\n- created: %s\n- active tasks: %d\n- retired tasks: %d" % (m.get("release_id", "unknown"), m.get("created_at", "unknown"), len(m.get("tasks") or {}), len(m.get("retired") or {})))'
+            elif [ -s "${RUNNER_TEMP}/release-summary.json" ]; then
+              echo '```json'
+              head -n 40 "${RUNNER_TEMP}/release-summary.json"
+              echo '```'
+            else
+              echo "- no manifest or summary was produced; the release step failed before finishing"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Commit the release manifest
+        if: steps.catalog.outputs.ready == 'true' && (github.event_name == 'schedule' || inputs.dry_run != true)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ ! -s catalog/release.json ]; then
+            echo "::error::catalog/release.json is missing; refusing to commit."
+            exit 1
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- catalog/release.json
+          if git diff --cached --quiet; then
+            echo "::notice::The release manifest is already current; nothing to commit."
+            exit 0
+          fi
+          release_id=$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["release_id"])' catalog/release.json)
+          git commit -m "release: publish ${release_id}"
+          # Narrow the stored credential to the single push; retry a rejected
+          # push by rebasing onto the new tip (never force-push).
+          gh auth setup-git
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${DEFAULT_BRANCH}"; then
+              echo "Pushed the release manifest on attempt ${attempt}."
+              exit 0
+            fi
+            echo "::warning::Push rejected; rebasing onto origin/${DEFAULT_BRANCH} (attempt ${attempt}/3)."
+            git pull --rebase --autostash origin "${DEFAULT_BRANCH}"
+          done
+          echo "::error::Could not push the release manifest after three attempts; it is preserved in the spb-release artifact."
+          exit 1

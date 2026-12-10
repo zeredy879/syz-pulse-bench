@@ -1,0 +1,34 @@
+[source]
+base_url = "https://syzkaller.appspot.com"
+feed_open = "https://syzkaller.appspot.com/upstream?json=1"
+feed_fixed = "https://syzkaller.appspot.com/upstream/fixed?json=1"
+timeout_seconds = 45
+min_interval_seconds = 1.5
+retries = 4
+max_response_bytes = 33554432
+
+[storage]
+# Raw syzbot build assets and material texts. Evaluation-only.
+artifacts_repo = "zeredy879/syz-pulse-bench-artifacts"
+# Rollout-ready Harbor task packages and release manifests.
+bench_repo = "zeredy879/syz-pulse-bench"
+
+[capture]
+# Capture at most this much per scheduled run; the rest waits in the feed.
+max_tasks_per_run = 6
+max_inspections_per_run = 60
+max_download_bytes = 4294967296
+rescreen_days = 7
+report_max_bytes = 1048576
+config_max_bytes = 16777216
+repro_max_bytes = 4194304
+asset_max_bytes = 2147483648
+target_classes = ["KASAN", "general protection fault", "BUG", "UBSAN", "WARNING"]
+excluded_titles = ["INFO: task hung", "possible deadlock"]
+
+[verifier]
+agent_timeout_sec = 7200
+verifier_timeout_sec = 3300.0
+build_timeout_sec = 1800
+boot_timeout_sec = 900
+run_timeout_sec = 600

@@ -1,0 +1,104 @@
+name: Audit
+
+# Weekly independent verification: the committed catalog, the archived artifact
+# bytes and the released packages must still agree.  Read-only: the job never
+# writes to git or to either dataset repository.  Findings fail the run; the
+# report is uploaded as a short-lived artifact and rendered in the run summary.
+
+on:
+  schedule:
+    - cron: '41 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      verify_assets:
+        description: 'Download and re-hash every archived asset (scheduled default; disable for a fast structural audit)'
+        required: false
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: spb-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Verify catalog, artifacts and releases
+    # Scheduled runs only fire on the default branch of the canonical github.com
+    # repository; a fork inherits no HF_TOKEN secret.
+    if: github.server_url == 'https://github.com' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    # --verify-assets re-downloads the whole archive.  The run is network bound
+    # and its duration grows linearly with the catalog (~1 GB per runtime task).
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    env:
+      PYTHONUNBUFFERED: '1'
+      VERIFY_ASSETS: ${{ inputs.verify_assets }}
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install the project
+        run: python -m pip install --disable-pip-version-check .
+      - name: Audit the committed state
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          # Nothing to verify on a fresh repository; do not fail the schedule.
+          if [ ! -f catalog/tasks.jsonl ]; then
+            echo "::notice title=Audit skipped::No catalog records have been committed yet."
+            exit 0
+          fi
+          set --
+          mode=remote
+          # Before the first release the bench dataset may not exist yet, so a
+          # remote audit would report a listing failure; verify locally instead.
+          if [ ! -f catalog/release.json ]; then
+            mode=local
+            set -- --no-remote
+            echo "::notice title=Remote audit deferred::No release manifest has been committed yet; checking the catalog locally."
+          fi
+          if [ "$mode" = "remote" ] && [ -z "${HF_TOKEN:-}" ]; then
+            echo "::error::HF_TOKEN is not configured; a remote audit cannot list or download the datasets."
+            exit 1
+          fi
+          if [ "$mode" = "remote" ] && [ "${VERIFY_ASSETS:-true}" = "true" ]; then
+            set -- "$@" --verify-assets
+          fi
+          python -m spb audit "$@" | tee "${RUNNER_TEMP}/audit-report.json"
+      - name: Upload the audit report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: spb-audit
+          path: ${{ runner.temp }}/audit-report.json
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Summarize the audit
+        if: always()
+        run: |
+          set -euo pipefail
+          {
+            echo "## Audit"
+            echo ""
+            if [ -s "${RUNNER_TEMP}/audit-report.json" ]; then
+              python -c 'import json,sys; r=json.load(open(sys.argv[1], encoding="utf-8")); print("- ok: %s\n- catalog tasks: %s\n- released tasks: %s\n- findings: %d\n- warnings: %d" % (str(r.get("ok")).lower(), r.get("catalog_tasks", "unknown"), r.get("release_tasks", "unknown"), len(r.get("findings") or []), len(r.get("warnings") or [])))' "${RUNNER_TEMP}/audit-report.json"
+              echo ""
+              echo '```json'
+              head -n 120 "${RUNNER_TEMP}/audit-report.json"
+              echo '```'
+            else
+              echo "- no audit report was produced; the audit step failed before it finished"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY" || true

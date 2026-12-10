@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="spb-mark-title">
+  <title id="spb-mark-title">Syz Pulse Bench mark: a pulse trace inside a rounded square.</title>
+  <style>
+    .tile { fill: #fb923c; fill-opacity: 0.12; stroke: #fb923c; stroke-width: 2.2; }
+    .trace { fill: none; stroke: #fb923c; stroke-width: 4.6; stroke-linecap: round; stroke-linejoin: round; }
+    .node { fill: #fb923c; }
+  </style>
+  <rect class="tile" x="10" y="10" width="108" height="108" rx="26"/>
+  <path class="trace" d="M 32 66 H 48 L 55 52 L 64 82 L 74 54 L 82 66 H 92"/>
+  <circle class="node" cx="96" cy="66" r="3.4"/>
+</svg>
