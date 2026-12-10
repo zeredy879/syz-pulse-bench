@@ -1,14 +1,12 @@
 <div align="center">
 
-<h2>A plausible patch is not proof. Can your agent reproduce the crash on the exact kernel build that syzbot caught crashing?</h2>
-
-<p><strong>Syz Pulse Bench</strong> is a runtime-only benchmark built from real syzbot crashes, with the exact vulnerable kernel and disk archived for every task. We built it because a patch can look right without proving an agent understands the bug; a reproducible kernel crash on the original build cannot be talked around.</p>
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
   <img src="assets/banner-light.svg" alt="Syz Pulse Bench: real syzbot crashes, exact archived kernel builds, one binary reward" width="860">
 </picture>
+
+**A runtime-only benchmark for reproducing real Linux kernel crashes.**
 
 [Bench dataset](https://huggingface.co/datasets/zeredy879/syz-pulse-bench) ·
 [Artifacts archive](https://huggingface.co/datasets/zeredy879/syz-pulse-bench-artifacts) ·
@@ -22,10 +20,11 @@
 
 </div>
 
-Each task pairs a sanitized syzbot report with the exact archived kernel and
-disk image that produced the crash. The agent writes one C PoC at `/app/poc.c`.
-The verifier boots that build under QEMU and checks for the recorded crash
-signature.
+Syz Pulse Bench is a runtime benchmark for Linux kernel crash reproduction. Each
+task starts from a real syzbot report with a C reproducer and ships the exact
+prebuilt kernel and disk image that produced the crash. The agent writes one C
+PoC at `/app/poc.c`. The verifier boots the archived build under QEMU and checks
+for the recorded crash signature.
 
 The reward is binary. There is no patch to write, no static-analysis score, no
 LLM judge and no reference answer in the public task.
