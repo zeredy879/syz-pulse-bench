@@ -326,3 +326,14 @@ files) in a pull request; history remains in git. Do not reuse a deleted
 - CI cannot verify truth, and the leaderboard documents this openly rather than
   implying a guarantee it cannot enforce. Researchers should inspect the linked
   evidence and the protocol before citing a row.
+
+## Native Harbor Hub leaderboard
+
+Harbor Hub 0.28 has a native curated-leaderboard feature
+(`harbor hub leaderboard ...`) that associates rows with fixed dataset
+versions. We investigated it and kept the GitHub README table as the canonical
+board for now: the native board requires owner-side row curation, does not
+compute scores from trials, and would duplicate the review/evidence workflow
+already implemented here. The native dataset is linked from the README so
+researchers can still compare runs through Harbor Hub. A native board can be
+created later from the same reviewed submissions without changing the protocol.
