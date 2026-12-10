@@ -111,8 +111,11 @@ def release(config, *, catalog_path="catalog/tasks.jsonl",
             "size": len(tarball),
             "active": True,
         }
+        # Always include packages in the upload tree.  They are small (tens of
+        # KiB), and this guarantees a manifest commit can never reference a
+        # package that only exists in a local previous manifest.
+        files[package_path] = tarball
         if not unchanged:
-            files[package_path] = tarball
             built.append(task_id)
         if package_cache is not None:
             target = Path(package_cache) / package_name

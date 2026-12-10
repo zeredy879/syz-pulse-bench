@@ -83,3 +83,20 @@ class PipelineTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReproArchTests(unittest.TestCase):
+    def test_rejects_32bit_reproducer(self):
+        from spb.targets import repro_targets_x86_64
+        self.assertFalse(repro_targets_x86_64("int main(){return 0;}\n#define __NR_mmap2 192\n"))
+        self.assertTrue(repro_targets_x86_64("#include <stdio.h>\nint main(){return 0;}\n"))
+
+    def test_bad_catalog_line_is_rejected(self):
+        from spb.catalog import read_jsonl, validate_task_record
+        from spb.canonical import ContractError
+        import tempfile
+        from pathlib import Path
+        path = Path(tempfile.mkdtemp()) / "tasks.jsonl"
+        path.write_text('{"task_id":"spb-000000000000"}\n{"broken":\n')
+        with self.assertRaises(ContractError):
+            read_jsonl(path, validate_task_record)

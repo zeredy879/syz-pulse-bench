@@ -176,6 +176,18 @@ def sanitize_repro(text, limit):
     return text
 
 
+def repro_targets_x86_64(text):
+    """Reject syzbot C repros generated for a 32-bit target.
+
+    Such sources define 32-bit syscall numbers (for example ``__NR_mmap2``) and
+    cannot compile with the x86_64 verifier toolchain.  The kernel asset can
+    still be x86_64 while the reproducer is for the compat target, so the crash
+    arch alone is not enough.
+    """
+    markers = ("__NR_mmap2", "__NR_socketcall", "__NR_ipc", "__NR_mmap 192")
+    return not any(marker in text for marker in markers)
+
+
 def match_build_assets(asset_urls, kernel_commit):
     """Match the exact assets belonging to one crashing build.
 

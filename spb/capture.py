@@ -84,7 +84,7 @@ def select_crash(bug):
                if crash.get("c_reproducer") and crash.get("crash_report")
                and crash.get("kernel_config") and crash.get("kernel_commit")
                and COMMIT_RE.fullmatch(str(crash.get("kernel_commit") or ""))
-               and (crash.get("arch") or "x86_64") == "x86_64"]
+               and crash.get("arch") == "x86_64"]
 
     def rank(crash):
         return (0 if crash.get("c_reproducer") else 1,
@@ -244,6 +244,9 @@ def capture(config: Config, *, source, store: ArtifactStore,
                                         config.capture.repro_max_bytes)
             except Exception as exc:  # noqa: BLE001
                 reason = f"cannot fetch material: {type(exc).__name__}"
+                continue
+            if not targets.repro_targets_x86_64(repro_raw):
+                reason = "32-bit reproducer for an x86_64 build"
                 continue
             target = targets.target_signatures(title, report_raw)
             if target is None:
