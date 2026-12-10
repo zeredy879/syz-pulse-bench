@@ -38,7 +38,7 @@ jobs:
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       DRY_RUN: ${{ inputs.dry_run }}
       HARBOR_VERSION: '0.28.0'
-      PACKAGE_CACHE: ${{ runner.temp }}/harbor-packages
+      PACKAGE_CACHE: /tmp/spb-packages
       HARBOR_STATE: catalog/harbor-publication.json
     steps:
       - name: Check out the default branch
