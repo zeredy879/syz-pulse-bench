@@ -139,23 +139,6 @@ Actions. Hugging Face stores the bytes. See
 | [`docs/`](docs/) | workflow, Harbor and operations documentation |
 | [`assets/`](assets/) | light and dark brand assets used by this page |
 
-## Status and limits
-
-- **Runtime only.** A task is tied to its archived build. There is no patch
-  task, static-analysis task or prose task.
-- **Capture is selective.** Only x86_64 bugs with a C reproducer, a report, a
-  config and matched live assets become tasks. The corpus grows in small bursts.
-- **One number.** The verifier returns `0` or `1`. There is no partial credit and
-  no leaderboard in this repository.
-- **No solution in public packages.** The original C reproducer and `vmlinux`
-  remain in the evaluation-only artifacts dataset for audit.
-- **Contamination is not solved.** syzbot is public, so a model may have seen the
-  report or reproducer during training. Rollouts run offline and reports are
-  sanitized, but training data is not controlled.
-- **Mount images are archived but not yet used by the generic verifier.** Tasks
-  whose reproducer depends on a mount image may not be solvable until that path
-  is added.
-
 ## Citation
 
 If you use this benchmark in your work, cite the repository:
