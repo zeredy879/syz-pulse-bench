@@ -61,3 +61,6 @@
 {"inspected_at":"2026-12-12T14:53:02Z","issue":"extid:5322c5c260eb44d209ed","reason":"task spb-f7d8048db72a","schema_version":"1.0","status":"captured","task_id":"spb-f7d8048db72a"}
 {"inspected_at":"2026-12-12T14:53:02Z","issue":"extid:c35f34092a4bc9855be6","reason":"no matched kernel/disk assets","schema_version":"1.0","status":"rejected"}
 {"inspected_at":"2026-12-12T14:53:02Z","issue":"extid:0c815b25cdb3678e7083","reason":"asset unavailable: download budget exceeded","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-13T07:36:31Z","issue":"extid:1f9fd0f4b601cf88d6e6","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-13T07:36:31Z","issue":"extid:f58e57380a6083c4041d","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-13T07:36:31Z","issue":"extid:ecf51a7ccb6b1394e90c","reason":"asset unavailable: download budget exceeded","schema_version":"1.0","status":"rejected"}
