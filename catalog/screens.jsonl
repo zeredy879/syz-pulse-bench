@@ -90,3 +90,14 @@
 {"inspected_at":"2026-12-14T03:50:17Z","issue":"extid:667788430769ef9ddf25","reason":"no matched kernel/disk assets","schema_version":"1.0","status":"rejected"}
 {"inspected_at":"2026-12-14T03:50:17Z","issue":"extid:ced26b784bf977d223dd","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
 {"inspected_at":"2026-12-14T03:50:17Z","issue":"extid:b9704899e166798d57c9","reason":"asset unavailable: download budget exceeded","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-15T01:59:04Z","issue":"extid:5d4e96acd0febccb5e87","reason":"task spb-1220c931c466","schema_version":"1.0","status":"captured","task_id":"spb-1220c931c466"}
+{"inspected_at":"2026-12-15T01:59:04Z","issue":"extid:2626e846cd2585c9aa67","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-15T01:59:04Z","issue":"extid:1853daab1a47603d4678","reason":"task spb-e01b0fd049f1","schema_version":"1.0","status":"captured","task_id":"spb-e01b0fd049f1"}
+{"inspected_at":"2026-12-15T01:59:04Z","issue":"extid:1e3df0852e82c21ca418","reason":"no matched kernel/disk assets","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-15T01:59:04Z","issue":"id:374aef4cee655865bd0d36eaaa06e0ad9c3af168","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-15T01:59:04Z","issue":"extid:483a6efbc4882c1201ee","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-15T01:59:04Z","issue":"extid:1269fe6cc2016008124e","reason":"task spb-21194c114862","schema_version":"1.0","status":"captured","task_id":"spb-21194c114862"}
+{"inspected_at":"2026-12-15T01:59:04Z","issue":"extid:83181a31faf9455499c5","reason":"task spb-4826bcfabaab","schema_version":"1.0","status":"captured","task_id":"spb-4826bcfabaab"}
+{"inspected_at":"2026-12-15T01:59:04Z","issue":"extid:f312381a95cc080992fd","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-15T01:59:04Z","issue":"extid:1c58afed1cfd2f57efee","reason":"task spb-30fab743b65e","schema_version":"1.0","status":"captured","task_id":"spb-30fab743b65e"}
+{"inspected_at":"2026-12-15T01:59:04Z","issue":"extid:4c882a4a0697c4a25364","reason":"asset unavailable: download budget exceeded","schema_version":"1.0","status":"rejected"}
