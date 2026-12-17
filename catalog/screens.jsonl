@@ -142,3 +142,12 @@
 {"inspected_at":"2026-12-16T17:20:57Z","issue":"extid:60332fd095f8bb2946ad","reason":"no matched kernel/disk assets","schema_version":"1.0","status":"rejected"}
 {"inspected_at":"2026-12-16T17:20:57Z","issue":"id:cb1a315fd3e5879d9d7e5fc48efee27368d56147","reason":"no deterministic target signature","schema_version":"1.0","status":"rejected"}
 {"inspected_at":"2026-12-16T17:20:57Z","issue":"extid:aa6df9d3b383bf5f047f","reason":"task spb-409686a78527","schema_version":"1.0","status":"captured","task_id":"spb-409686a78527"}
+{"inspected_at":"2026-12-17T06:05:55Z","issue":"extid:9bfac891bdd42eb708fc","reason":"task spb-97622b226de3","schema_version":"1.0","status":"captured","task_id":"spb-97622b226de3"}
+{"inspected_at":"2026-12-17T06:05:55Z","issue":"extid:dd0f06181ab66b93dc00","reason":"task spb-f87a2c6fbc58","schema_version":"1.0","status":"captured","task_id":"spb-f87a2c6fbc58"}
+{"inspected_at":"2026-12-17T06:05:55Z","issue":"extid:1e71765881a6fc43185f","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-17T06:05:55Z","issue":"extid:99d6c66dbbc484f50e1c","reason":"task spb-fabd9b4647f0","schema_version":"1.0","status":"captured","task_id":"spb-fabd9b4647f0"}
+{"inspected_at":"2026-12-17T06:05:55Z","issue":"extid:a11c46f37ee083a73deb","reason":"task spb-3bafe08bd659","schema_version":"1.0","status":"captured","task_id":"spb-3bafe08bd659"}
+{"inspected_at":"2026-12-17T06:05:55Z","issue":"extid:8a173e13208949931dc7","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-17T06:05:55Z","issue":"extid:90984d3713722683112e","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-17T06:05:55Z","issue":"extid:2de68371153f0da8af8c","reason":"task spb-bfa5a3530e0b","schema_version":"1.0","status":"captured","task_id":"spb-bfa5a3530e0b"}
+{"inspected_at":"2026-12-17T06:05:55Z","issue":"extid:431f9a9e3f5227fbb904","reason":"asset unavailable: download budget exceeded","schema_version":"1.0","status":"rejected"}
