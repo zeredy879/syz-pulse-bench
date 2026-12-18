@@ -216,3 +216,12 @@
 {"inspected_at":"2026-12-17T22:11:29Z","issue":"extid:04c4e65cab786a2e5b7e","reason":"asset unavailable: artifact d5a5a3dffad9756eee8c565e23f932ce4dbe935ed1a8c6ff6806a26b532771c9 re-recorded with a different filename","schema_version":"1.0","status":"rejected"}
 {"inspected_at":"2026-12-17T22:11:29Z","issue":"extid:d23888375c2737c17ba5","reason":"task spb-d947bf7fc081","schema_version":"1.0","status":"captured","task_id":"spb-d947bf7fc081"}
 {"inspected_at":"2026-12-17T22:11:29Z","issue":"extid:87badbb9094e008e0685","reason":"asset unavailable: download budget exceeded","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-18T05:30:35Z","issue":"extid:a49010a0e8fcdeea075f","reason":"task spb-905c76ef95b1","schema_version":"1.0","status":"captured","task_id":"spb-905c76ef95b1"}
+{"inspected_at":"2026-12-18T05:30:35Z","issue":"extid:9a3c54f52bd1edbd975f","reason":"task spb-fd44019d7f82","schema_version":"1.0","status":"captured","task_id":"spb-fd44019d7f82"}
+{"inspected_at":"2026-12-18T05:30:35Z","issue":"extid:a658d41cf8564471775e","reason":"task spb-17d14e7a6fcf","schema_version":"1.0","status":"captured","task_id":"spb-17d14e7a6fcf"}
+{"inspected_at":"2026-12-18T05:30:35Z","issue":"extid:3b3852c6031d0f30dfaf","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-18T05:30:35Z","issue":"extid:6ffd76b5405c006a46b7","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-18T05:30:35Z","issue":"extid:14b6d57fb728e27ce23c","reason":"asset unavailable: artifact fb207196d2becc62abd4f2bb4eff17270de1fa3fd7d4c9e99cb46a9ce00376f5 re-recorded with a different filename","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-18T05:30:35Z","issue":"extid:47321e8fd5a4c84088db","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-18T05:30:35Z","issue":"extid:f50072212ab792c86925","reason":"task spb-58c6d5185f0f","schema_version":"1.0","status":"captured","task_id":"spb-58c6d5185f0f"}
+{"inspected_at":"2026-12-18T05:30:35Z","issue":"extid:b73703b873a33d8eb8f6","reason":"asset unavailable: download budget exceeded","schema_version":"1.0","status":"rejected"}
