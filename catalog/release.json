@@ -1,12 +1,12 @@
 {
  "artifact_repo": "zeredy879/syz-pulse-bench-artifacts",
- "created_at": "2026-12-17T13:48:19Z",
+ "created_at": "2026-12-18T13:24:49Z",
  "harbor": {
   "dataset": "zeredy879/syz-pulse-bench",
   "namespace": "zeredy879",
   "public": true
  },
- "release_id": "4bdd07aebf322380",
+ "release_id": "c8c7d35811a02cff",
  "retired": {},
  "schema_version": "1.0",
  "tasks": {
@@ -16,6 +16,13 @@
    "path": "tasks/spb-00ce3198c1ea-aff6703c69f4.tar.gz",
    "sha256": "aff6703c69f45d9dbff263cfdb65cd0751e6358ee5a8875b65b1cbb532312d58",
    "size": 40971
+  },
+  "spb-030908442347": {
+   "active": true,
+   "package": "spb-030908442347-75658f59a4a3.tar.gz",
+   "path": "tasks/spb-030908442347-75658f59a4a3.tar.gz",
+   "sha256": "75658f59a4a35794209e8f21946241afef9b7cf3622dc0c113e3924ed01a57ee",
+   "size": 39722
   },
   "spb-03f252799a65": {
    "active": true,
@@ -45,6 +52,13 @@
    "sha256": "88298a738144967d1be9a2759d1b54cb43fe4ead643d9708c214bf2067477ff9",
    "size": 39958
   },
+  "spb-17d14e7a6fcf": {
+   "active": true,
+   "package": "spb-17d14e7a6fcf-b2e9dd204396.tar.gz",
+   "path": "tasks/spb-17d14e7a6fcf-b2e9dd204396.tar.gz",
+   "sha256": "b2e9dd20439636a6092aeff582589e40a52573deea5dd8205cb3b5f547398a4a",
+   "size": 41024
+  },
   "spb-1c6ed4ec0889": {
    "active": true,
    "package": "spb-1c6ed4ec0889-9696db0f4aaa.tar.gz",
@@ -65,6 +79,13 @@
    "path": "tasks/spb-23c71a4d200e-2512aaf35e75.tar.gz",
    "sha256": "2512aaf35e75e582e2099d832fd6aa165b1303e9a6cf79c3be02987cfd7aedd4",
    "size": 33687
+  },
+  "spb-24a9a16de0f6": {
+   "active": true,
+   "package": "spb-24a9a16de0f6-0b126eeeafd0.tar.gz",
+   "path": "tasks/spb-24a9a16de0f6-0b126eeeafd0.tar.gz",
+   "sha256": "0b126eeeafd0a2786a6324566a2b4011aaf987c7a62027a8401f77190f8734ed",
+   "size": 33518
   },
   "spb-26f1bf71c191": {
    "active": true,
@@ -129,6 +150,13 @@
    "sha256": "f04984c9fd2274aa8ff13501247f94bd59aa0226947145c7aa15a080f2782b78",
    "size": 41199
   },
+  "spb-460a9bcbe80d": {
+   "active": true,
+   "package": "spb-460a9bcbe80d-b869e6b6777a.tar.gz",
+   "path": "tasks/spb-460a9bcbe80d-b869e6b6777a.tar.gz",
+   "sha256": "b869e6b6777a8cbdbf192f60ccf7926960472c0e6c3e74ea171a587bd273ddb7",
+   "size": 32858
+  },
   "spb-4826bcfabaab": {
    "active": true,
    "package": "spb-4826bcfabaab-747e57df6cde.tar.gz",
@@ -156,6 +184,20 @@
    "path": "tasks/spb-5059c6307cc4-ec0f453e57d9.tar.gz",
    "sha256": "ec0f453e57d951a146d433b51e33c628285ee49dd63f38d902342cf014e675eb",
    "size": 33170
+  },
+  "spb-589fa704c88c": {
+   "active": true,
+   "package": "spb-589fa704c88c-113dea698117.tar.gz",
+   "path": "tasks/spb-589fa704c88c-113dea698117.tar.gz",
+   "sha256": "113dea698117d406c989a691d6f86e483fb3dd67133ddbf36a67acfb03221a4a",
+   "size": 40060
+  },
+  "spb-58c6d5185f0f": {
+   "active": true,
+   "package": "spb-58c6d5185f0f-2004a3251152.tar.gz",
+   "path": "tasks/spb-58c6d5185f0f-2004a3251152.tar.gz",
+   "sha256": "2004a3251152f04fda9a9ee5bc12684e0aa4d7df92759fd9b3a7f766ab53f791",
+   "size": 41094
   },
   "spb-5d82400f9aa7": {
    "active": true,
@@ -219,6 +261,13 @@
    "path": "tasks/spb-8305069e532e-2d71a725bfd6.tar.gz",
    "sha256": "2d71a725bfd656d58286ac95960194bacb76ee6f69e7d43d58e756cc71e0bc21",
    "size": 39481
+  },
+  "spb-905c76ef95b1": {
+   "active": true,
+   "package": "spb-905c76ef95b1-34368b43dbee.tar.gz",
+   "path": "tasks/spb-905c76ef95b1-34368b43dbee.tar.gz",
+   "sha256": "34368b43dbee957f8015b4d4f8ca169c39b27931d80c131aa03a15cc09b05aa8",
+   "size": 41611
   },
   "spb-9111aef074ea": {
    "active": true,
@@ -304,12 +353,26 @@
    "sha256": "80e80755935342aac314e692165ccee7b30dc432dba509da068ab81703c06c94",
    "size": 41008
   },
+  "spb-c842aa6c6b2c": {
+   "active": true,
+   "package": "spb-c842aa6c6b2c-c3ebc87d3b83.tar.gz",
+   "path": "tasks/spb-c842aa6c6b2c-c3ebc87d3b83.tar.gz",
+   "sha256": "c3ebc87d3b83c06fd56a8fe5a2f9d983f4b07c8b20344362b3bc4328a6cd2962",
+   "size": 40074
+  },
   "spb-ca5377e2be2b": {
    "active": true,
    "package": "spb-ca5377e2be2b-6df3434dc726.tar.gz",
    "path": "tasks/spb-ca5377e2be2b-6df3434dc726.tar.gz",
    "sha256": "6df3434dc726a9a375e8f7659446a0c0a3744ba5873a787bd19834ae8d9683f1",
    "size": 38196
+  },
+  "spb-cc98cb3565f8": {
+   "active": true,
+   "package": "spb-cc98cb3565f8-5b544f522a5f.tar.gz",
+   "path": "tasks/spb-cc98cb3565f8-5b544f522a5f.tar.gz",
+   "sha256": "5b544f522a5f296d54acfdbaf634cef2729b07c3745ba5fa17fd66d6536a8c1e",
+   "size": 40790
   },
   "spb-cd87f2a8e6bd": {
    "active": true,
@@ -318,12 +381,26 @@
    "sha256": "5bef970ffb2721f145955b5013083822005136d542b65bfaab99a7e650da268e",
    "size": 40530
   },
+  "spb-d2dd8b5238e8": {
+   "active": true,
+   "package": "spb-d2dd8b5238e8-e325dd9ff817.tar.gz",
+   "path": "tasks/spb-d2dd8b5238e8-e325dd9ff817.tar.gz",
+   "sha256": "e325dd9ff817284e2adbe401d415c82be426d35ed08038ac574e51c34f7ae6f7",
+   "size": 39592
+  },
   "spb-d4edb1f44e4d": {
    "active": true,
    "package": "spb-d4edb1f44e4d-f2a6d041a82f.tar.gz",
    "path": "tasks/spb-d4edb1f44e4d-f2a6d041a82f.tar.gz",
    "sha256": "f2a6d041a82fb459ef420c189f3ca4ab01b92177b98b26aeb6249ba885ee99cb",
    "size": 39637
+  },
+  "spb-d947bf7fc081": {
+   "active": true,
+   "package": "spb-d947bf7fc081-f9a90abcd6f2.tar.gz",
+   "path": "tasks/spb-d947bf7fc081-f9a90abcd6f2.tar.gz",
+   "sha256": "f9a90abcd6f2a8e2d6e10227b2f4caef548035539c389ebf20d1a41139fe1866",
+   "size": 40382
   },
   "spb-dd8275865245": {
    "active": true,
@@ -373,6 +450,20 @@
    "path": "tasks/spb-fabd9b4647f0-669a2cdf8cfb.tar.gz",
    "sha256": "669a2cdf8cfbcc58cf17fb501c4b9f661d5105b0ea35fd3da7d2b859573394b5",
    "size": 40522
+  },
+  "spb-fb3a6bd8674a": {
+   "active": true,
+   "package": "spb-fb3a6bd8674a-85ef127f0f29.tar.gz",
+   "path": "tasks/spb-fb3a6bd8674a-85ef127f0f29.tar.gz",
+   "sha256": "85ef127f0f29b5484da1ecb957db306f5a24a84ded85dbfe1d31266c45b4beec",
+   "size": 41282
+  },
+  "spb-fd44019d7f82": {
+   "active": true,
+   "package": "spb-fd44019d7f82-cdce9f7328c5.tar.gz",
+   "path": "tasks/spb-fd44019d7f82-cdce9f7328c5.tar.gz",
+   "sha256": "cdce9f7328c5dacd1f560219cb21aa0ef59900b6557987b40caa5faa69857c4b",
+   "size": 41998
   }
  }
 }
