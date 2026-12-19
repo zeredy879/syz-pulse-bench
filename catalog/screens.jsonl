@@ -299,3 +299,14 @@
 {"inspected_at":"2026-12-19T05:22:40Z","issue":"extid:bfd77469c8966de076f7","reason":"task spb-ea79842bd6dd","schema_version":"1.0","status":"captured","task_id":"spb-ea79842bd6dd"}
 {"inspected_at":"2026-12-19T05:22:40Z","issue":"extid:793cf822d213be1a74f2","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
 {"inspected_at":"2026-12-19T05:22:40Z","issue":"extid:2479e53d0db9b32ae2aa","reason":"asset unavailable: download budget exceeded","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-19T12:22:59Z","issue":"extid:44efda9647c52be29d9c","reason":"task spb-6f11d76a073d","schema_version":"1.0","status":"captured","task_id":"spb-6f11d76a073d"}
+{"inspected_at":"2026-12-19T12:22:59Z","issue":"extid:131f9eb2b5807573275c","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-19T12:22:59Z","issue":"extid:b20bbf680bb0f2ecedae","reason":"task spb-556887524af1","schema_version":"1.0","status":"captured","task_id":"spb-556887524af1"}
+{"inspected_at":"2026-12-19T12:22:59Z","issue":"extid:5054473a31f78f735416","reason":"task spb-1e9c53c58311","schema_version":"1.0","status":"captured","task_id":"spb-1e9c53c58311"}
+{"inspected_at":"2026-12-19T12:22:59Z","issue":"extid:d32d77220b92eddd89ad","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-19T12:22:59Z","issue":"extid:56fbf4c7ddf65e95c7cc","reason":"task spb-7c068e6078f4","schema_version":"1.0","status":"captured","task_id":"spb-7c068e6078f4"}
+{"inspected_at":"2026-12-19T12:22:59Z","issue":"extid:9aa47cd4633a3cf92a80","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-19T12:22:59Z","issue":"extid:2fc81b50a4f8263a159b","reason":"task spb-2132804751b7","schema_version":"1.0","status":"captured","task_id":"spb-2132804751b7"}
+{"inspected_at":"2026-12-19T12:22:59Z","issue":"extid:1d9c0edea5907af239e0","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-19T12:22:59Z","issue":"extid:d77c546c60db651a389c","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-19T12:22:59Z","issue":"extid:2617fc732430968b45d2","reason":"task spb-9f9cea3eb4fc","schema_version":"1.0","status":"captured","task_id":"spb-9f9cea3eb4fc"}
