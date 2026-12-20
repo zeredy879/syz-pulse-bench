@@ -347,3 +347,6 @@
 {"inspected_at":"2026-12-20T05:12:12Z","issue":"extid:5a398eb460ddaa6f242f","reason":"task spb-b55b916f9e64","schema_version":"1.0","status":"captured","task_id":"spb-b55b916f9e64"}
 {"inspected_at":"2026-12-20T05:12:12Z","issue":"extid:baa2e0f4e02df602583e","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
 {"inspected_at":"2026-12-20T05:12:12Z","issue":"extid:a25ee9d20d31e483ba7b","reason":"asset unavailable: download budget exceeded","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-20T12:29:19Z","issue":"extid:f58e57380a6083c4041d","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-20T12:29:19Z","issue":"extid:1f9fd0f4b601cf88d6e6","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-20T12:29:19Z","issue":"extid:ecf51a7ccb6b1394e90c","reason":"asset unavailable: download budget exceeded","schema_version":"1.0","status":"rejected"}
