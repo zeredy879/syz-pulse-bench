@@ -810,3 +810,4 @@
 {"inspected_at":"2026-12-27T05:54:53Z","issue":"extid:8cb7ea0ddb1cdc8a21fc","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
 {"inspected_at":"2026-12-27T05:54:53Z","issue":"extid:d74d6f2cf5cb486c708f","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
 {"inspected_at":"2026-12-27T05:54:53Z","issue":"extid:709e4c85c904bcd62735","reason":"asset unavailable: download budget exceeded","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-27T13:29:11Z","issue":"extid:ecf51a7ccb6b1394e90c","reason":"asset unavailable: download budget exceeded","schema_version":"1.0","status":"rejected"}
