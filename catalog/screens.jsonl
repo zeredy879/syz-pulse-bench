@@ -811,3 +811,24 @@
 {"inspected_at":"2026-12-27T05:54:53Z","issue":"extid:d74d6f2cf5cb486c708f","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
 {"inspected_at":"2026-12-27T05:54:53Z","issue":"extid:709e4c85c904bcd62735","reason":"asset unavailable: download budget exceeded","schema_version":"1.0","status":"rejected"}
 {"inspected_at":"2026-12-27T13:29:11Z","issue":"extid:ecf51a7ccb6b1394e90c","reason":"asset unavailable: download budget exceeded","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:f5c1c9e9db16ceed76b5","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:f58e57380a6083c4041d","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:1f9fd0f4b601cf88d6e6","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:48b0652a95834717f190","reason":"no matched kernel/disk assets","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:356aed408415a56543cd","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:8743fca924afed42f93e","reason":"no matched kernel/disk assets","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:64e24275ad95a915a313","reason":"duplicate crash signature","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:30754ca335e6fb7e3092","reason":"duplicate crash signature","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:52c1a7d3e5b361ccd346","reason":"duplicate crash signature","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:942297eecf7d2d61d1f1","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:92e65e9b7a42d379f92e","reason":"duplicate crash signature","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:e04e2c007ba2c80476cb","reason":"duplicate crash signature","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:f53271ac312b49be132b","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:8258d5439c49d4c35f43","reason":"task spb-c80e5bcf4b49","schema_version":"1.0","status":"captured","task_id":"spb-c80e5bcf4b49"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:707d98c8649695eaf329","reason":"task spb-1b81978bcdf4","schema_version":"1.0","status":"captured","task_id":"spb-1b81978bcdf4"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:d79afb004be235636ee8","reason":"no matched kernel/disk assets","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:b471b7c936301a59745b","reason":"task spb-60b06ccfe942","schema_version":"1.0","status":"captured","task_id":"spb-60b06ccfe942"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:74ebe2104433e9dc610d","reason":"task spb-54b78c0e7e28","schema_version":"1.0","status":"captured","task_id":"spb-54b78c0e7e28"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:853d80cba98ce1157ae6","reason":"no C reproducer / x86_64 crash record","schema_version":"1.0","status":"rejected"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:c041b4ce3a6dfd1e63e2","reason":"task spb-e754a0f18231","schema_version":"1.0","status":"captured","task_id":"spb-e754a0f18231"}
+{"inspected_at":"2026-12-27T22:23:51Z","issue":"extid:4fd66a69358fc15ae2ad","reason":"task spb-7f1bb5c7d4bd","schema_version":"1.0","status":"captured","task_id":"spb-7f1bb5c7d4bd"}
