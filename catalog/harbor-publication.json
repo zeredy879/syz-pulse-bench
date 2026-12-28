@@ -1,16 +1,16 @@
 {
  "dataset": "zeredy879/syz-pulse-bench",
- "dataset_content_hash": "f53f17044eebe0e32fcf807b40351fea364814743c4490fa6ea121f9f279b78a",
+ "dataset_content_hash": "36e0c7069f39012b5a93384ba278ddb50c134661515c3fc052fe2ffcb5d2f77c",
  "error": null,
- "published_at": "2026-12-27T14:01:12Z",
- "release_id": "a4104b4c0c5c3004",
- "revision": 17,
+ "published_at": "2026-12-28T17:18:06Z",
+ "release_id": "a3f5376de34eb323",
+ "revision": 18,
  "schema_version": "1.0",
- "snapshot_id": "spb-a4104b4c0c5c3004",
+ "snapshot_id": "spb-a3f5376de34eb323",
  "status": "synced",
  "tags": [
   "latest",
-  "spb-a4104b4c0c5c3004"
+  "spb-a3f5376de34eb323"
  ],
  "task_results": [
   {
@@ -82,8 +82,8 @@
   {
    "content_hash": "9027ae6e9cd75b60450fb9a69009acf063ea25fa89017efa6957c1c5a559af53",
    "name": "zeredy879/spb-0a4cc0e97b86",
-   "revision": 1,
-   "skipped": false
+   "revision": null,
+   "skipped": true
   },
   {
    "content_hash": "76314f3599890689cb8a934bb975bba36ea73eaf37541129ff1752bbd9736cf3",
@@ -170,6 +170,12 @@
    "skipped": true
   },
   {
+   "content_hash": "8314bd89d136e06f8d2d559f49d983a9a5572a1c53ad25c19a94baaa14d6f7b6",
+   "name": "zeredy879/spb-1b81978bcdf4",
+   "revision": 1,
+   "skipped": false
+  },
+  {
    "content_hash": "c12198f59f25f03db0d9cc20b3aa49ecd3e273532e283fd9f637a04fce790877",
    "name": "zeredy879/spb-1c6ed4ec0889",
    "revision": null,
@@ -202,8 +208,8 @@
   {
    "content_hash": "89312b1066a76eb425b5f8bdda2d92c953908493e25818a567a714bc05e2ba25",
    "name": "zeredy879/spb-23a310fbec3f",
-   "revision": 1,
-   "skipped": false
+   "revision": null,
+   "skipped": true
   },
   {
    "content_hash": "d6a2d0bd94bafd743bfec09ee07c3e8027ebf9c4dc60097b57a43842dd67e0df",
@@ -340,8 +346,8 @@
   {
    "content_hash": "bf6dd8b9acbc657813b8501ca3fd21b965320c0f8c2219c0923622bb796dec92",
    "name": "zeredy879/spb-4b3ac6290c02",
-   "revision": 1,
-   "skipped": false
+   "revision": null,
+   "skipped": true
   },
   {
    "content_hash": "c29c5d272198180dc765502761017ab309be43ef83db2b42fd1677e6c032ca3e",
@@ -380,6 +386,12 @@
    "skipped": true
   },
   {
+   "content_hash": "71cb3f8b4c9eff77b1fe95f5a7c1200b58f8fe00ec1d0d885c77b401509dc3e4",
+   "name": "zeredy879/spb-54b78c0e7e28",
+   "revision": 1,
+   "skipped": false
+  },
+  {
    "content_hash": "5e3892159dcde5a522c0d823eb3d845598b8470b1db02501ecfb4e21d2829ad6",
    "name": "zeredy879/spb-556887524af1",
    "revision": null,
@@ -406,8 +418,8 @@
   {
    "content_hash": "b0e80f8895a8df15b848421b46736f1479e944be02ab733ba12eb94b313aea98",
    "name": "zeredy879/spb-5c09b22502bc",
-   "revision": 1,
-   "skipped": false
+   "revision": null,
+   "skipped": true
   },
   {
    "content_hash": "6c4548fbfc41e7fdf9eef6faa0eb633a5e7596e276384a5494b90ac8ad255d70",
@@ -432,6 +444,12 @@
    "name": "zeredy879/spb-5ed46fe47f6c",
    "revision": null,
    "skipped": true
+  },
+  {
+   "content_hash": "7b195b98f1a5911967d2cc7ec4748701c49fabf62c74ef196286798ad9ce412c",
+   "name": "zeredy879/spb-60b06ccfe942",
+   "revision": 1,
+   "skipped": false
   },
   {
    "content_hash": "de9995e6dfbdc7da30272957b4263ee6b84ce2efff8e4c0a37fb4fc2977452e3",
@@ -484,8 +502,8 @@
   {
    "content_hash": "53a6b24748b0bc614191396972f934c18a010b7e068032bec2776cd3dfb3304d",
    "name": "zeredy879/spb-713ed2cdf617",
-   "revision": 1,
-   "skipped": false
+   "revision": null,
+   "skipped": true
   },
   {
    "content_hash": "8e69840f6990ac940968d4c66ea0447048a94a3460ab56f041d72c57d187be96",
@@ -514,8 +532,8 @@
   {
    "content_hash": "6c75e2314a52fde971215478b0c71a060be51ce44395a9916b021d6bb4f0c23e",
    "name": "zeredy879/spb-787953ce8ce0",
-   "revision": 1,
-   "skipped": false
+   "revision": null,
+   "skipped": true
   },
   {
    "content_hash": "4dff6dbfa4f18cd0e49e5f8e2ce4859aab6a70cef4be393e278e0cefa03c1479",
@@ -540,6 +558,12 @@
    "name": "zeredy879/spb-7c9603cb3b3e",
    "revision": null,
    "skipped": true
+  },
+  {
+   "content_hash": "722c853411e74d7f86ef2c4cdcb37de5dfc63515d21996eaa6300c9bcc4f5ad9",
+   "name": "zeredy879/spb-7f1bb5c7d4bd",
+   "revision": 1,
+   "skipped": false
   },
   {
    "content_hash": "2a185e3d2395239cc30cbd5358ebeca25e093afded57dda5772b7b416f1aa116",
@@ -598,8 +622,8 @@
   {
    "content_hash": "679f88785f24a41fe1258fd3e9b85e61658a9d2d4641d6c2c560af5bb8b9682c",
    "name": "zeredy879/spb-8e4de1c06734",
-   "revision": 1,
-   "skipped": false
+   "revision": null,
+   "skipped": true
   },
   {
    "content_hash": "73a985be936aee12f290b0744d5f66f0d1648102378d7dfd4978ee60a5b4322b",
@@ -630,6 +654,12 @@
    "name": "zeredy879/spb-94fdcd1f7503",
    "revision": null,
    "skipped": true
+  },
+  {
+   "content_hash": "a4f3390c3c619df0f8d322a73fece843032c84c14070e4d7db50e1afc81d5108",
+   "name": "zeredy879/spb-96dc49c19340",
+   "revision": 1,
+   "skipped": false
   },
   {
    "content_hash": "7e3ba8909e2e9221e2d18e9404a197490b294203904527a634e7aa24a35d241d",
@@ -670,8 +700,8 @@
   {
    "content_hash": "43297e7b28b1a2773ef14da43826401cacf94a4d1decd24cfee81b5e213d87e1",
    "name": "zeredy879/spb-a0e672c3b985",
-   "revision": 1,
-   "skipped": false
+   "revision": null,
+   "skipped": true
   },
   {
    "content_hash": "fad49a8d5f1d27cc64bc5b59ba83b3d764b6f1c94a8746b2cbcb24a8e83d1720",
@@ -682,8 +712,8 @@
   {
    "content_hash": "c2a5af75046aa839da726e2462cf3fa07b9b619edc5cf06b8adeaadaa37315a4",
    "name": "zeredy879/spb-a1e69a419573",
-   "revision": 1,
-   "skipped": false
+   "revision": null,
+   "skipped": true
   },
   {
    "content_hash": "676aa54c64d766547e3e0f952cd4f8063fb493664cf75428e0eb8b23273c6b89",
@@ -812,6 +842,12 @@
    "skipped": true
   },
   {
+   "content_hash": "88c0c28231d95261c556331a14eb7d36e65e436daa49dd849eb0581fe7a4f005",
+   "name": "zeredy879/spb-c80e5bcf4b49",
+   "revision": 1,
+   "skipped": false
+  },
+  {
    "content_hash": "26548d5d2a7d62f9b542448413302868d300d798deb2de57b88db9462380dcb6",
    "name": "zeredy879/spb-c842aa6c6b2c",
    "revision": null,
@@ -862,8 +898,8 @@
   {
    "content_hash": "dec0243ff6efdc893c286baec94de19a6a33c6e48481c7371f08672ff5dc7536",
    "name": "zeredy879/spb-d429a5258a04",
-   "revision": 1,
-   "skipped": false
+   "revision": null,
+   "skipped": true
   },
   {
    "content_hash": "4bb3e8a396e6b1ecb61ecd687578c315ae693b1a9a60939b639b32b75ef0e48c",
@@ -918,6 +954,12 @@
    "name": "zeredy879/spb-e4fb91a34082",
    "revision": null,
    "skipped": true
+  },
+  {
+   "content_hash": "1af32058101f12effe6eb6758002585e763e99852d0d544cda552a4a6cf9708f",
+   "name": "zeredy879/spb-e754a0f18231",
+   "revision": 1,
+   "skipped": false
   },
   {
    "content_hash": "4048f4c049f18dfc5242328f8e2eb94e048b0f5ccdc0eb08a2d4c84084606723",
@@ -1123,6 +1165,11 @@
    "harbor_name": "zeredy879/spb-1b3b0d26ec7b",
    "package_sha256": "e7b0771ea54ddfa0896670e2482d20641a45852c9e77a7209e0ff5bee75f9eb9"
   },
+  "spb-1b81978bcdf4": {
+   "harbor_digest": "8314bd89d136e06f8d2d559f49d983a9a5572a1c53ad25c19a94baaa14d6f7b6",
+   "harbor_name": "zeredy879/spb-1b81978bcdf4",
+   "package_sha256": "7711f4ffdeec430ce7f07436728e25faf089df6b6a7481d4653ccd9d0158f55f"
+  },
   "spb-1c6ed4ec0889": {
    "harbor_digest": "c12198f59f25f03db0d9cc20b3aa49ecd3e273532e283fd9f637a04fce790877",
    "harbor_name": "zeredy879/spb-1c6ed4ec0889",
@@ -1298,6 +1345,11 @@
    "harbor_name": "zeredy879/spb-5357da9cdd2b",
    "package_sha256": "4dedfe1b09eb0d7c2789c9b3c21c732d97b9a33825eaf7a61e0291ad12bc2f30"
   },
+  "spb-54b78c0e7e28": {
+   "harbor_digest": "71cb3f8b4c9eff77b1fe95f5a7c1200b58f8fe00ec1d0d885c77b401509dc3e4",
+   "harbor_name": "zeredy879/spb-54b78c0e7e28",
+   "package_sha256": "12995256d88de4cbc1863f6708d08878ca8d10877512404491ab08d4dc4d7e62"
+  },
   "spb-556887524af1": {
    "harbor_digest": "5e3892159dcde5a522c0d823eb3d845598b8470b1db02501ecfb4e21d2829ad6",
    "harbor_name": "zeredy879/spb-556887524af1",
@@ -1342,6 +1394,11 @@
    "harbor_digest": "7fd8ec5f361ceecbf39e870afb2e75d5e7be580b0c4b6773cdf78218ca86919e",
    "harbor_name": "zeredy879/spb-5ed46fe47f6c",
    "package_sha256": "1a5ff143369b09c94533bbb2d495b53cfc5f85603b9e162b6afa16a325142341"
+  },
+  "spb-60b06ccfe942": {
+   "harbor_digest": "7b195b98f1a5911967d2cc7ec4748701c49fabf62c74ef196286798ad9ce412c",
+   "harbor_name": "zeredy879/spb-60b06ccfe942",
+   "package_sha256": "14cf7a0c81fd0048bd01f0e26ff96e790879336ad1bb1b90b06c0f824e417804"
   },
   "spb-66b0405c7966": {
    "harbor_digest": "de9995e6dfbdc7da30272957b4263ee6b84ce2efff8e4c0a37fb4fc2977452e3",
@@ -1433,6 +1490,11 @@
    "harbor_name": "zeredy879/spb-7c9603cb3b3e",
    "package_sha256": "23c379853f711036c7ca0bd3df1996548b8dbbc102a0d1afe67484eb4510e2c7"
   },
+  "spb-7f1bb5c7d4bd": {
+   "harbor_digest": "722c853411e74d7f86ef2c4cdcb37de5dfc63515d21996eaa6300c9bcc4f5ad9",
+   "harbor_name": "zeredy879/spb-7f1bb5c7d4bd",
+   "package_sha256": "9c69cb824fcd57e7e4e00c94d0e76e2be691f90898b947b3bd9ec439eb39b89a"
+  },
   "spb-808b05f9beab": {
    "harbor_digest": "2a185e3d2395239cc30cbd5358ebeca25e093afded57dda5772b7b416f1aa116",
    "harbor_name": "zeredy879/spb-808b05f9beab",
@@ -1507,6 +1569,11 @@
    "harbor_digest": "cfd656bc6a60ef9ea5dd5f8dc5da76ff6f034d34e83c191ceb061b3577d3a325",
    "harbor_name": "zeredy879/spb-94fdcd1f7503",
    "package_sha256": "ef0733e26880ea3f40307373c0d3bed8eb2542d85411d5482619fe81a938b2cd"
+  },
+  "spb-96dc49c19340": {
+   "harbor_digest": "a4f3390c3c619df0f8d322a73fece843032c84c14070e4d7db50e1afc81d5108",
+   "harbor_name": "zeredy879/spb-96dc49c19340",
+   "package_sha256": "4ccd4204ea883ccacd0417396677d042ab9790ffcaa5bf7f3ff45f678e8c0196"
   },
   "spb-97622b226de3": {
    "harbor_digest": "7e3ba8909e2e9221e2d18e9404a197490b294203904527a634e7aa24a35d241d",
@@ -1658,6 +1725,11 @@
    "harbor_name": "zeredy879/spb-bfa5a3530e0b",
    "package_sha256": "80e80755935342aac314e692165ccee7b30dc432dba509da068ab81703c06c94"
   },
+  "spb-c80e5bcf4b49": {
+   "harbor_digest": "88c0c28231d95261c556331a14eb7d36e65e436daa49dd849eb0581fe7a4f005",
+   "harbor_name": "zeredy879/spb-c80e5bcf4b49",
+   "package_sha256": "4a2fd702e739bffbb8fa7d6e2ac36e59d5cf7370e253c429c78540d23edaf649"
+  },
   "spb-c842aa6c6b2c": {
    "harbor_digest": "26548d5d2a7d62f9b542448413302868d300d798deb2de57b88db9462380dcb6",
    "harbor_name": "zeredy879/spb-c842aa6c6b2c",
@@ -1748,6 +1820,11 @@
    "harbor_name": "zeredy879/spb-e4fb91a34082",
    "package_sha256": "26f4c76fb8c83019483939dfc6b535b983c51e236efd63bdab92822bb662a340"
   },
+  "spb-e754a0f18231": {
+   "harbor_digest": "1af32058101f12effe6eb6758002585e763e99852d0d544cda552a4a6cf9708f",
+   "harbor_name": "zeredy879/spb-e754a0f18231",
+   "package_sha256": "7efc3e44be8f32140bf0bd3a762f35699ee447bb81932070cb7f2ed91e790874"
+  },
   "spb-ea79842bd6dd": {
    "harbor_digest": "4048f4c049f18dfc5242328f8e2eb94e048b0f5ccdc0eb08a2d4c84084606723",
    "harbor_name": "zeredy879/spb-ea79842bd6dd",
@@ -1809,15 +1886,15 @@
    "package_sha256": "3b8e72b674f4f7fbde461d3f94ee4dea771d35be85404b18d56f11378ed6e348"
   }
  },
- "updated_at": "2026-12-27T14:00:28Z",
+ "updated_at": "2026-12-28T17:17:27Z",
  "verification": {
-  "content_hash": "f53f17044eebe0e32fcf807b40351fea364814743c4490fa6ea121f9f279b78a",
+  "content_hash": "36e0c7069f39012b5a93384ba278ddb50c134661515c3fc052fe2ffcb5d2f77c",
   "missing_task_count": 0,
-  "revision": 17,
+  "revision": 18,
   "tags": [
    "latest",
-   "spb-a4104b4c0c5c3004"
+   "spb-a3f5376de34eb323"
   ],
-  "task_count": 163
+  "task_count": 170
  }
 }
